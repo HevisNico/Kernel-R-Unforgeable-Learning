@@ -8,6 +8,10 @@
 
 The next study removes all later reports. It tests recovery from the retained model, certifies the first precision that keeps the two histories distinct and compares two ways to store the same update.
 
+**Autonomous feedback** · [A withdrawn report can regain control through feedback, 16 pages](autonomous/paper.pdf) · [Circuit, controls and reproduction](autonomous/README.md)
+
+A recurrent output layer generates its own cue from the stored weights. The last report leads internally in all 1,024 runs after two updates. It wins all twelve ordinary queries in every run after seven. The feedback law is an addition to the model.
+
 A forecast favours Pine at 90%. Every missing report that led to that number in a matched replay named Oak. A fresh reader supplied only the forecast and the starting confidence could recover both facts in one wording of the question. A second wording led to abstention on the missing report.
 
 ## A finite observation and an all-future certificate

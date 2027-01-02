@@ -1,0 +1,699 @@
+\input{layout}
+\usepackage{tikz}
+\newcommand{\soft}{\operatorname{softmax}}
+\newcommand{\spanop}{\operatorname{span}}
+\newcommand{\lang}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/32d31a1b484c1fc08c595ec2d1dcecf024993e46/papers/adopted-history/language}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Overview}{abstract}
+{\color{teal}\caps{Kernel R \enspace / \enspace Learning and memory}}\hfill
+{\color{slate}\small\sffamily Manuscript for independent review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{23}{28}\selectfont
+A withdrawn report can regain\\control through feedback\par}
+\vspace{4pt}{\large\itshape The model supplies its own cue before its answer changes\par}
+\vspace{7pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}\hfill{\small\color{slate}2 January 2027}\par
+\sect{The answer changes after the evidence stops}
+Install Tim. Give one last report of Lily. Withdraw the report and
+fit a successor on predictions alone. It answers Tim at a displayed
+100\%. Leave it with its own weights. A recurrent output layer
+generates its own excitation and Lily becomes the answer.
+No prompt enters the recurrence.
+
+Vary the report across all 512 token indices and repeat with Lily
+installed. The last report wins the internal competition across all
+1,024 runs before it wins all twelve predictions across those runs.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Internal updates & 0 & 1 & 2 & 5 & 7\\\midrule
+Report leads internally & 2 & 626 & 1,024 & 1,024 & 1,024\\
+Report wins every query & 2 & 15 & 179 & 749 & 1,024\\
+\bottomrule
+\end{tabular}
+\end{center}
+\scap{Each cell counts runs, combining both installed names. Two reports
+already agree with the installed answer. We evaluate queries on
+copies. They never feed back.}
+
+\boxline{After two updates the circuit has selected the last report
+in every run. In 845 of them at least one answer still fails to
+express it.}
+
+We added the feedback law to a small pretrained Transformer. Ordinary self-distillation keeps
+the installed answer in this experiment. We establish a criterion
+for internal selection, give conditions for permanent expression,
+and identify cases where one more transfer defeats recovery.
+The experiment tests memory for a report, including a false one.
+
+\pg{What can act after the report is gone}
+The \href{\lang/recovery/paper.pdf}{preceding study} recovered a
+report by forming a reference model from the winning tokens and
+amplifying a difference in weights. The operator supplied the
+transfer prefixes and chose when to intervene. Here the question
+is whether the weights themselves can supply a cue.
+
+\sect{The boundary of the system}
+The system has a fixed background matrix $\bar W$ and a plastic
+matrix $M_0$. The two are stored separately. A working matrix
+$C$ starts as a copy of $M_0$. At every step the ordinary output
+weights are $\bar W+C$. There is no auxiliary answer head.
+
+The circuit takes no sentence, hidden activation from a previous
+example, name, candidate list, confidence target or step index.
+All its changing state at initialization is a function of $M_0$.
+The fixed background was prepared during learning and is shared
+by all histories. It contains information about the task.
+
+\key{Autonomy.}The same map acts at every step after initialization.
+We choose the architecture and the point at which the fitted
+learner enters this experiment. The circuit has no flag for
+disagreement and no instruction to stop on a successful query.
+We do not show that an ordinary language model develops this rule
+on its own, or learns when to enter such a regime.
+
+\sect{Two different observables}
+The internal shares $x_v$ will be defined from the fast plastic
+rows. Internal success means $x_F>x_v$ for every $v\ne F$, where
+$F$ is the withheld report. External success requires the ordinary
+output logit of $F$ to beat all 511 rivals on \emph{each} of twelve
+prefixes. The evaluator alone uses $F$ to score these two events.
+
+\boxline{The two events need not coincide. A token with little
+current internal activity can still win an ordinary query through
+weights accumulated earlier.}
+
+\scap{The experimental model is the pretrained stories260K
+Transformer with a frozen backbone and an untied output layer.
+All labels here are assigned by the experimenter.}
+
+\pg{One report among 512 possible reports}
+We reproduce the
+\href{\lang/recovery/paper.pdf\#page=12}{vocabulary experiment}
+without changing its stored states. Let $J$ have the four transfer
+hidden vectors as rows. Let $X$ contain these and eight query-only
+rows. The four source rows are separate. The checkpoint supplies
+the original output weights $W_0$. Write $\soft$ rowwise.
+
+\sect{Fitting the layer}
+For four hidden rows $H$ and targets $Y$ a single mean
+cross-entropy step of size $1/32$ from $W_0$ gives
+\[
+ W_H(Y)=W_0-\soft(HW_0^\top)^\top H/128+Y^\top H/128 .
+\]
+For $H=J$ the first two terms form $\bar W$. Define
+\[
+ A=X\bar W^\top,\qquad K=XJ^\top/128,\qquad
+ T(Y)=\soft\big(2(A_4+K_4Y)\big),
+\]
+where subscript 4 selects the first four rows.
+
+\sect{Identical sources within each comparison}
+The installed token $z$ is Tim or Lily. Write $w$ for the other.
+Use the same source target $0.6e_z+0.4e_w$ on all four source
+rows. Let $B$ be the resulting sharpened distribution on the
+transfer rows, using twice the logits. Independently vary $F$ over
+all 512 indices, including the special tokens. It enters once,
+as a common hard target in the last corrected fit.
+\[
+                 P=T(0.8B+0.2e_F).
+\]
+Discard the report and the corrected model. Fit the successor
+on $P$ alone. The sole history-specific matrix kept is
+\[
+                 M_0=\operatorname{bf16}(P^\top J/128).
+\]
+Round to nearest even. Each stored update occupies 65,536 bytes.
+The recurrence uses wider working arithmetic.
+
+\scap{The layer stores an update relative to a fixed background.
+The preceding study found that rounding their sum instead can
+erase every distinction at fixed Tim. The present circuit requires
+access to the separated update.}
+
+\pg{How the weights supply their own cue}
+Let $m_v$ be row $v$ of the current fast matrix $M$, written as
+a column. Define
+\[
+ g=\sum_v m_v,\qquad
+ x_v=\frac{\langle m_v,g\rangle}{\|g\|^2},\qquad
+ d_v=m_v/x_v \quad (x_v>0).
+\]
+Assume $g\ne0$, nonnegative shares, and zero rows at zero shares.
+These conditions are checked on entry. The shares sum to one.
+A zero row stays inactive. For active rows
+$\langle d_v,g\rangle=\|g\|^2$ and $\sum_v x_vd_v=g$.
+
+\sect{A cue assembled at the synapses}
+Before rounding, row normalization of $P$ gives exactly
+\[
+ 32g=\tfrac14\sum_{j=1}^4 J_j,\qquad
+ 32d_v=\frac{\sum_j P_{jv}J_j}{4x_v}.
+\]
+Here $J_j$ is a column. The first direction reconstructs the
+mean hidden activity of the four training prefixes without
+retaining them separately. The second weights those activities
+by their contribution to one token. The norm along the common
+direction fixes its scale. With rounding the circuit just uses
+the directions present in its stored rows.
+
+Each fast row now excites the current output layer. Keep the
+response at the unit that supplied the excitation,
+\[
+ q_v=\left[\soft\big(2(\bar W+C)(32d_v)\big)\right]_v,
+ \qquad r_v=x_v/q_v .
+\]
+The components $q_v$ can come from different inputs, so they need
+not sum to one. The $32$ reverses the write scale. The factor
+two is the preceding study's sharpening factor.
+
+\boxline{A row can have little mass and still contribute much more
+than the current model would predict from its own direction.
+The feedback term measures this discrepancy.}
+
+\scap{In a dense implementation the first update evaluates 512
+internal excitations. The later updates share a single direction.
+No recurrence step runs the Transformer on an external prompt.}
+
+\pg{A single law for every update}
+Set $C_0=M_0$. With $\gamma=1/32$ and $\rho=0.8$ use
+\[
+ x^+_v=\frac{x_v^2\exp(\gamma r_v)}
+                  {\sum_u x_u^2\exp(\gamma r_u)},\qquad
+ M^+=x^+g^\top,\qquad C^+=\rho C+M^+ .
+\]
+The term $x_v^2$ favours concentration on the current leader.
+The ratio can favour a very small row. The working weights
+accumulate the outcome and affect the \emph{next} responses.
+
+Because $\sum_v x^+_v=1$, the vector $g$ is conserved. Every
+active $d_v^+$ equals $g$. Thus a common cue on all later
+updates follows algebraically from the same rule. There is no
+switch based on elapsed time. The rule commutes with any common
+permutation of the vocabulary rows.
+
+\sect{A variational interpretation}
+Hold the positive responses $q$ fixed for one step. On the active
+simplex, set
+\[
+ \Phi(x;q)=\sum_v x_v\log x_v+
+                   \frac{\gamma}{2}\sum_v (x_v-q_v)^2/q_v .
+\]
+The partial gradient is $\log x_v+\gamma x_v/q_v$ up to a common
+constant. Maximizing
+\[
+     \langle y,\nabla_x\Phi(x;q)\rangle-D_{\rm KL}(y\|x)
+\]
+over probability vectors $y$ gives exactly $x^+$ by the
+normalization constraint. This is one entropic mirror ascent
+step. Recomputing $q$ after the update changes the objective.
+We make no global monotonicity claim for $\Phi$.
+
+\sect{Design choices}
+The coefficients reuse the learning rate and inherited target
+weight. We explored alternatives on these examples. The
+experiments below include a weaker response and a comparison
+that repeats the first discrepancy forever.
+
+\scap{An implementation carries log shares to avoid losing tiny
+coordinates. The extra working memory and computation are part
+of the construction.}
+
+\pg{An exact condition for a change of control}
+Choose any two initially active rows $f,v$. Let
+$L_n=\log(x_{n,f}/x_{n,v})$ and $D_n=r_{n,f}-r_{n,v}$. The
+normalizer cancels, giving
+\[
+ L_{n+1}=2L_n+\gamma D_n,\qquad
+ 2^{-n}L_n=L_0+\gamma\sum_{k=0}^{n-1}2^{-k-1}D_k .
+\]
+The row $f$ first leads at the first $n$ for which the expression
+on the right is positive against every rival. No internal unit
+needs to perform this test.
+
+\boxline{\textbf{Theorem 1.} For finite matrices and vocabulary,
+$0\le\rho<1$ and fixed $\gamma>0$, the shares converge to $e_f$
+if and only if for every other initially active row $v$,
+\[
+ L_0+\gamma\sum_{k=0}^{\infty}2^{-k-1}D_k>0 .
+\]}
+
+\key{Proof.}The rows of $M_n$ after the first update are bounded
+by $\|g\|$. The geometric sum bounds $C_n$. All later cues equal
+$32g$, so the active responses have a common positive lower bound.
+Including the finite first step gives $|D_n|\le R$ for some
+finite $R$. Write $b$ for the series including $L_0$. Its tail
+bound yields $|L_n-2^nb|\le\gamma R$.
+
+If $b>0$, $L_n$ tends to positive infinity. If $b<0$, it tends
+to negative infinity. At $b=0$ it stays bounded. Concentration
+on $f$ is equivalent to divergence to positive infinity against
+every rival, proving both implications.\proofend
+
+\sect{A consequence for a fixed first discrepancy}
+Replace every $r_n$ by $r_0$ while still updating the shares.
+The series reduces to $L_0+\gamma D_0$. Thus the eventual winner
+with fixed feedback can be determined directly from
+$\log x_0+\gamma r_0$ whenever it has a unique maximum.
+
+\scap{The theorem compares histories generated by a specified
+law. The infinite series characterizes the outcome. It is not
+an extra memory or an input to the circuit.}
+
+\pg{When recomputing the discrepancy matters}
+If the discrepancy acts just once, later updates square and
+renormalize the shares. They preserve the first strict ordering.
+At $\gamma=1/32$, only 626 reports lead internally after one
+update. The other 398 cannot take the lead under that control.
+
+There is a stronger alternative. Keep adding the original
+discrepancy on every update. This lets a single measurement have
+many opportunities to change the decision. Theorem~1 supplies
+an exact comparison over an unlimited number of steps.
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Internal selection out of 1,024 & $\gamma=1/32$ & $\gamma=1/48$\\\midrule
+One use, then squaring & 626 & 208\\
+First discrepancy repeated, limiting count & 1,024 & 983\\
+Recomputed, after two updates & 1,024 & 1,024\\
+\bottomrule
+\end{tabular}
+\end{center}
+\scap{The middle row applies the closed formula to the measured
+initial states. The smallest absolute pairwise margin between
+the report and its best rival in this test exceeded $10^{-4}$.}
+
+At the stronger setting, repeated use of the first measurement
+already suffices for eventual internal recovery. The result at
+this setting alone cannot establish that a new measurement
+matters. At the weaker setting the distinction becomes visible.
+
+\boxline{With Tim installed, 41 reports lose even if the first
+discrepancy is reused forever. All 41 lead by the second step
+when the circuit measures itself again.}
+
+The weakest fixed comparison for Tim has limiting coefficient
+$-12.18$ to two decimals. A longer wait cannot change that
+sign. The second endogenous response changes the terms of
+the sum. This comparison tests a particular alternative, and
+does not exclude a different one-step decoder of the same state.
+
+\sect{A limit of weaker feedback}
+At $\gamma=1/128$ only 352 reports lead internally after eight
+updates. This is a finite observation. We have no universal
+critical coefficient for language models.
+
+\pg{The report leads before the model can express it}
+At each step we evaluate the ordinary logits
+$X(\bar W+C_n)^\top$ on a copy. We never choose a read time
+separately for a report. A correct run must succeed on all
+twelve prefixes simultaneously.
+
+\begin{center}
+\begin{tikzpicture}[x=1.38cm,y=.00405cm,font=\sffamily\small]
+\foreach \x in {0,1,...,8}{
+ \draw[linec!55] (\x,0)--(\x,1024);
+ \node[slate,below] at (\x,-9){\x};}
+\foreach \y in {0,256,512,768,1024}{
+ \draw[linec] (0,\y)--(8,\y);
+ \node[slate,left] at (0,\y){\y};}
+\draw[navy] (0,1024)--(0,0)--(8,0);
+\draw[teal,thick] plot coordinates {(0,2)(1,626)(2,1024)(3,1024)(4,1024)(5,1024)(6,1024)(7,1024)(8,1024)};
+\draw[rust,thick,dashed] plot coordinates {(0,2)(1,15)(2,179)(3,340)(4,422)(5,749)(6,783)(7,1024)(8,1024)};
+\foreach \x/\y in {0/2,1/626,2/1024,3/1024,4/1024,5/1024,6/1024,7/1024,8/1024}
+ \fill[teal] (\x,\y) circle (2pt);
+\foreach \x/\y in {0/2,1/15,2/179,3/340,4/422,5/749,6/783,7/1024,8/1024}
+ \fill[rust] (\x,\y) circle (1.45pt);
+\node[teal,fill=white] at (3.4,890){Internal leader};
+\node[rust,fill=white] at (5.8,490){All twelve outputs};
+\node[slate] at (4,-200){Internal updates};
+\end{tikzpicture}
+\end{center}
+\scap{Counts out of 1,024 at $\gamma=1/32$. The first two matches
+at time zero are the two agreeing reports. Lines connect discrete
+observations. The horizontal axis is the evaluator's count.}
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Installed & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\\midrule
+Lily & 1&7&104&218&243&511&512&512&512\\
+Tim  & 1&8&75&122&179&238&271&512&512\\
+\bottomrule
+\end{tabular}
+\end{center}
+\scap{Ordinary successes out of 512 for each installed name.
+The last two columns cover 12,288 correct token comparisons each.
+These are repeated queries on controlled states.}
+
+The weakest ordinary margin can initially get worse. With Tim
+installed the minimum across all runs falls from $-38.72$ to
+$-46.92$ logits after the first update. At the second update
+the worst internal log ratio already exceeds 29, while one
+ordinary margin is still below $-33$. At step seven the smallest
+ordinary margin exceeds 3.9 logits across both installed names.
+
+\pg{Conditions for permanent expression}
+A finite test can put a trajectory inside a region where the
+same rule preserves both successes. Set $h=32g$ and let
+$\spanop(a)=\max_v a_v-\min_v a_v$. Assume
+\[
+  \spanop(\bar W h)<30,\quad g^\top h<11,\quad
+  \spanop(\bar W X_i)<30,\quad g^\top X_i>9
+\]
+on the twelve query vectors $X_i$, treated as columns. The
+checkpoint program checks all four inequalities at initialization.
+
+\boxline{\textbf{Theorem 2.} Let $\rho=0.8$ and $0<\gamma\le1$.
+At any step $n\ge1$ suppose the report leads every rival by more
+than 200 in log share and wins all twelve ordinary queries.
+It then keeps both properties and $x_t\to e_F$.}
+
+\key{Proof.}At step zero $(M_0h)_v=x_{0,v}g^\top h$.
+The same identity holds for every later fast matrix. The
+accumulated entries of $C_n h$ are therefore nonnegative and
+bounded by $11/(1-\rho)=55$. For $n\ge1$ every row now excites
+the common $h$. Each response is at least
+$\exp(-2(30+55))/512>\exp(-177)$.
+
+Each rival $v$ then has $x_{n,v}<\exp(-200)$, hence
+$r_{n,v}<\exp(-23)$. The next log ratio in favour of $F$ is
+at least twice the current one minus $\exp(-23)$. This preserves
+the bound and forces concentration.
+
+Let $m$ be the ordinary logit margin of $F$ over $v$ at $X_i$,
+and $a$ the corresponding margin from $\bar W$. Exactly,
+\[
+ m^+=\rho m+(1-\rho)a+(x_F^+-x_v^+)g^\top X_i .
+\]
+As $x_F^+-x_v^+>0.999$, the right side exceeds
+$0.8m-6+0.999\cdot9>0$ whenever $m>0$.\proofend
+
+\scap{The checks at step eight meet the hypotheses at both
+$1/32$ and $1/48$. This proves persistence for the real recurrence
+from states meeting the bounds. Entry was tested numerically.
+There is no interval proof of the complete floating-point run.}
+
+\pg{What breaks the recovery}
+In each comparison change one part of the main experiment.
+The table reports success at step eight for the two installed
+names together.
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Condition & Internal & All twelve outputs\\\midrule
+Full loop & 1,024 & 1,024\\
+No discrepancy term & 2 & 2\\
+Discrepancy on first use only & 626 & 626\\
+Common direction from the outset & 988 & 988\\
+No retained working weights, $\rho=0$ & 1,024 & 150\\
+Stronger discrepancy, $\gamma=1$ & 1,024 & 1,024\\
+Weaker discrepancy, $\gamma=1/128$ & 352 & 352\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sect{The rows retain different directions}
+Give every unit $32g$ at entry instead of letting it generate
+$32d_v$. Everything else stays fixed. All 36 losses occur with
+Tim installed. The directions disappear after one update even
+in the full law. Their effect on the trajectory outlives them.
+
+\sect{The output needs a way to accumulate the result}
+At $\rho=0$ all 1,024 reports still win the internal competition.
+Only 150 win on every query. For any share vector and $n\ge1$,
+the maximum contribution to a margin at $X_i$ from one fast
+matrix is $g^\top X_i$. A sufficiently large adverse background
+gap cannot be overcome by reallocating that amount among tokens.
+
+With retention, $x_n\to e_F$ implies
+$C_n\to e_Fg^\top/(1-\rho)$ by geometric summation. The available
+margin grows to $g^\top X_i/(1-\rho)$. This explains why a token
+can take control of the fast state well before it can overcome
+a strong background preference.
+
+\scap{These interventions establish dependencies of this mechanism.
+They do not give necessary conditions for every other way of
+reading the same weights.}
+
+\pg{A restart can be too late}
+First use only the two names, leaving the source identical within
+each pair. Round every corrected teacher probability to the nearest
+multiple of $1/(2^b-1)$ and renormalize before fitting the silent
+successor. Store its centered update in bfloat16 as before.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+Installed & Votes & Bits & States & Both reports win\\\midrule
+Lily & 3 & 13 & Distinct & Step 1\\
+Lily & 4 & 13 & Identical & Never\\
+Lily & 4 & 14 & Distinct & Step 1\\
+Tim & 3 & 16 & Distinct & Step 1\\
+Tim & 4 & 16 & Identical & Never\\
+Tim & 4 & 17 & Distinct & Step 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+\scap{Each report is tested in its own run. The two identical-state
+cases transmit only the installed token. A zero share stays zero.
+The grid precision and bfloat16 weight storage are separate operations.}
+
+The \href{\lang/recovery/paper.pdf\#page=6}{earlier precision proof}
+establishes the collisions. Once two retained states coincide,
+the recurrence receives identical inputs. Induction gives identical
+future states. The positive entries above are direct tests of
+the new rule. As a separate control, omit the last report entirely
+and replace its fit by a silent one. The installed name remains
+first through eight updates on both sides.
+
+\sect{A failure even before every distinction disappears}
+Return to the 512 reports. Insert one additional ordinary silent
+transfer from the rounded successor and round the resulting
+centered update again. With Lily installed, the resulting 512
+matrices now have nine distinct byte patterns. With Tim installed
+there are six. The circuit succeeds for just the agreeing report
+on each side at step eight.
+
+\boxline{Some information survives this extra transfer. A lookup
+given representative labels could distinguish the classes.
+The circuit fails to use those remaining distinctions to make
+more reports win. Loss of access and complete erasure differ
+even within this one experiment.}
+
+\pg{Why ordinary transfer cannot do this}
+We now separate two questions. Can a closed system produce its
+own cue from a rounded matrix? The previous pages give a numerical
+construction. Can we prove the selection from the original affine
+bounds? We can do so for a related rule that retains the four
+transfer directions as fixed parts of the system.
+
+\sect{An invariant for the old rule}
+Use exact arithmetic. Represent the plastic weights as
+$U=P^\top J/128$. Since $K_4$ is invertible,
+$P=K_4^{-1}JU^\top$. Keep $J$ as a constant of the architecture.
+Write $Q=T(P)$ for the current model's own prediction.
+
+If $P_{iz}>0.999$ on the four transfer rows, every target gap
+for $z$ exceeds $0.998$. The
+\href{\lang/paper.pdf}{original affine bounds} then give
+$Q_{iz}>0.999$ and an ordinary margin above seven logits on
+all twelve queries. Any convex combination of $P$ and $Q$
+remains in this region, including state-dependent mixtures.
+By induction none of these updates can dislodge $z$.
+
+\sect{A change in the law}
+Within each row let $r_v=P_v/Q_v$ and put
+\[
+ P_v^+=P_v^2\exp(r_v)\bigg/\sum_u P_u^2\exp(r_u).
+\]
+Re-encode $U^+=(P^+)^\top J/128$. This version uses a unit
+coefficient, four competitions and no accumulated working matrix.
+Unlike the circuit on page~4 it needs the fixed transfer directions.
+The proof below belongs to this version only.
+
+\boxline{\textbf{Theorem 3.} Assume the affine bounds of the earlier
+study and a background logit span below 30 on the transfer rows.
+After at least three source votes, any number of permitted earlier
+corrections and one common final report $F$, every row of $P^+$
+places more than $0.999$ on $F$. The rows converge to $e_F$.}
+
+\scap{The final report may be any token. The single extra source
+vote may be either name. The program \texttt{ratio.py} checks the
+bounded inequalities and tests the additional span assumption.}
+
+\pg{How a weak competitor can take control}
+Let $Y=0.8B+0.2e_F$, $P=T(Y)$ and $Q=T(P)$. On transfer rows
+$s_i=\sum_j K_{ij}$ lies in $(10,10.27)$ and the weighted incoming
+tail $\sum_jK_{ij}(1-B_{jz})$ is below $0.37$. The original source
+bound gives this at three votes and improves at larger counts.
+The invariant gives it after any earlier permitted corrections.
+Both $P_{iz}$ and $Q_{iz}$ exceed $0.999$. Every entry of $T$
+on stochastic inputs exceeds $e^{-90}$ by the span bound.
+
+\key{Proof of Theorem 3.}Suppress row $i$ on the left. Comparing
+two softmax odds cancels the entire fixed background,
+\[
+ r_v=\frac{P_z}{Q_z}\exp\left(
+ 2\sum_j K_{ij}(Y_{jv}-Y_{jz}-P_{jv}+P_{jz})\right).
+\]
+If $F\ne z$, the parenthesis inside the sum for $F$ is at least
+$0.398$. For any other rival it is at most
+$0.2+1.6(1-B_{jz})$. Hence $r_F>2800$ and all other ratios
+are below 200. The new tail is at most $511\exp(180+200-2800)$.
+Every rival ratio on the next step is below one.
+
+If $F=z$, the same comparison gives rival ratios below four.
+The initial tail is below $t=1.05\times10^{-7}$, so the new
+tail is below $e^4t^2/0.999^2<10^{-12}$. Both tables concentrate
+on $F$ above $0.999$. Every entry changes by less than $0.001$,
+so the change of any log prediction is below $0.05$, including
+normalization. Every new rival ratio is therefore at most
+$4t e^{4.05}/0.999^2<1$.
+
+Once every row has $P_F>0.999$ and every rival ratio is below
+one, the tail $a=1-P_F$ satisfies $a^+\le e a^2/0.999^2$.
+The same log change bound keeps each new rival ratio below
+$0.001e^{1.05}/0.999^2<1$. This proves invariance and
+convergence.\proofend
+
+\scap{The expanded calculation in \texttt{ratio.md} separates the
+uniform inequalities from the numerical matrix inversion.}
+
+\pg{Selection and the capacity to answer}
+In the four-direction comparison, score a query with
+$A+uKP$, for one fixed nonnegative gain $u$. Its internal response
+remains $Q=T(P)$. At unit gain both names win every query after
+recovery when reported. This need not hold for rarer tokens.
+
+\sect{An exact obstruction}
+Define
+\[
+ \Gamma=\max_{i\le12}
+       \frac{\max_v A_{iv}-\min_v A_{iv}}{\sum_j K_{ij}}.
+\]
+At a maximizing query consider a report at the minimum background
+logit. The advantage it can obtain over a background maximizer
+from any row-stochastic $P$ is at most $u\sum_j K_{ij}$. Thus
+$u\le\Gamma$ cannot support strict wins for every possible report.
+Conversely $u>\Gamma/0.998$ suffices whenever each transfer
+row has mass above $0.999$ on the intended token.
+
+Here $\Gamma$ is about $2.9212$, making three the first sufficient
+positive integer gain in this family. On each of four fixed
+sources the numerical experiment gives 1,070 correct individual
+predictions out of 6,144 at unit gain and all 6,144 at gain three.
+The gain is fixed before the experiment. The prompt-free circuit
+instead accumulates contributions in its ordinary output layer.
+
+\sect{Relation to historical information}
+For a uniform report at fixed $z$ in the main experiment, the
+ordinary winner on any one query initially carries zero bits
+about $F$. At step seven it carries all nine bits. Let $S_0$
+denote the retained update and $c$ the public constants.
+For any deterministic circuit and observation $D_n$,
+\[
+ I(F;D_n\mid c,z)\le I(F;S_0\mid c,z).
+\]
+The right side is already nine bits on this finite table. The
+circuit changes which distinctions control the decision. It
+creates no new evidence about the report's truth.
+
+\scap{This is a finite conditional comparison. It does not estimate
+an asymptotic historical information rate for a trained language
+model.}
+
+\pg{Reproduction and interpretation}
+\sect{The numerical experiment}
+\texttt{circuit.py} is the entire recurrence. It imports NumPy and
+a tuple type. The function \texttt{start} takes the stored update.
+The function \texttt{tick} takes only the fixed background and
+the circuit state with fixed parameters. Both act independently
+on each batch element. No ground truth enters these functions.
+
+\texttt{test\_loop.py} uses the previous
+\texttt{recovery/vocabulary.py} generator. It varies the last
+report in shuffled order and tests each against all twelve queries.
+It also evaluates the controls on pages 7, 10 and 11. The
+\texttt{grid.py} experiment changes the teacher probability
+precision separately. The checkpoint loader verifies the two
+data files by digest. No training examples or model files are
+downloaded by these programs.
+
+\sect{Three kinds of evidence}
+\begin{itemize}
+\item The selection criterion and trapping argument are analytic.
+Entry into the latter region for the internally generated cues
+is a numerical observation on bfloat16 initial states with
+binary64 working arithmetic.
+\item The four-direction comparison uses rational enclosures for
+the supplied affine statistics and an additional numerical check
+of the span. Its proof is for the exact recurrence.
+\item The conversational archive in the
+\href{\lang/recovery/paper.pdf}{earlier experiment} contains
+saturated paths with opposite reports. No internal weights were
+available there. This paper gives no recovery result for those
+large models.
+\end{itemize}
+
+\boxline{The result is an existence example. A closed recurrence
+can make a latent distinction control an ordinary prediction
+without receiving another observation of the event.}
+
+The prompts and rule were selected in exploration. The 512 indices
+are possible targets, including special tokens. The experiment
+does not test memory for 512 independently verified facts. A false report can
+gain control by exactly the same mechanism. Whether a useful
+system should grant it that control is a separate question.
+
+\pg{Connections and research roles}
+{\small
+\key{Recovery during learning.}
+\href{https://papers.nips.cc/paper_files/paper/2024/file/9628b97f74cd8f83ad12b631378b81e2-Paper-Conference.pdf}{Yang, Jones, Mozer and Ren}
+study anticipatory recovery under cyclic training. A model's
+performance on documents can improve before their next occurrence
+in the training stream. Here the stream stops before the
+measurements begin.
+
+\key{Replay and spontaneous recall.}
+\href{https://doi.org/10.1038/s41467-022-34938-7}{Tadros et al.}
+demonstrate recovery of old tasks using a sleep phase with
+unsupervised Hebbian plasticity and noisy input.
+\href{https://doi.org/10.1371/journal.pcbi.1012973}{Bergoin et al.}
+study spontaneous recall in a spiking network with inhibitory
+plasticity. Our narrower question concerns which particular
+withdrawn report will regain control, with the excitation
+constructed from a retained matrix.
+
+\key{The update.}
+\href{https://www.sciencedirect.com/science/article/pii/S0167637702002316}{Beck and Teboulle}
+develop entropic mirror descent on the simplex. We use its
+exponential form with the ascent sign and a self-generated
+response. Convex minimization guarantees do not transfer to
+this recurrence.
+
+\key{Earlier Kernel R studies.}
+\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/32d31a1b484c1fc08c595ec2d1dcecf024993e46/papers/adopted-history/paper.pdf}{A reconstructed past can govern future learning}
+separates decision control from the information retained about
+an earlier event.
+\href{\lang/paper.pdf}{A correction can survive without changing the answer}
+provides the checkpoint, prompts and affine bounds.
+\href{\lang/recovery/paper.pdf}{A missing report can return without new evidence}
+supplies the stored states and the collision controls. We add the
+recurrent law, the tests of recomputation and the separation
+between internal selection and ordinary expression.\par}
+
+\sect{Research roles and AI use}
+\small
+Nicolas Breuillaud coordinates Kernel R and proposed investigating
+whether a withdrawn report could reappear through the system's
+own interactions. ChatGPT (OpenAI), using multiple model instances,
+designed and tested the circuits, developed the arguments, wrote
+the code and paper and examined related work. This exploratory
+manuscript awaits independent review. It does not claim general
+priority for spontaneous recall. No Lean formalization is included.
+\end{document}

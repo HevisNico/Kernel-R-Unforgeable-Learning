@@ -4,6 +4,10 @@
 
 [Manuscript, 16 pages](paper.pdf) · [LaTeX](paper.tex) · [Previous language model study](../paper.pdf) · [A reconstructed past can govern future learning](../../paper.pdf)
 
+**Autonomous feedback** · [A withdrawn report can regain control through feedback, 16 pages](../autonomous/paper.pdf) · [Circuit, controls and reproduction](../autonomous/README.md)
+
+A recurrent output layer generates its own cue from the stored weights. The last report leads internally in all 1,024 runs after two updates. It wins all twelve ordinary queries in every run after seven. The feedback law is an addition to the model.
+
 Two models give Tim 100% on the display. One received a last report of Tim, the other a last report of Lily. That report has been withdrawn. Each model was then fitted afresh on predictions alone. Can anything still distinguish them?
 
 ## The last report as the winning answer

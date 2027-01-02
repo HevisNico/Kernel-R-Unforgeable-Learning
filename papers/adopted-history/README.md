@@ -12,6 +12,10 @@ The follow-up separates the first count giving complete choice control from the 
 
 A second experiment withdraws the report before the final fit. The same displayed 100% can hide a recoverable correction or a complete loss of the distinction.
 
+**Autonomous feedback** · [A withdrawn report can regain control through feedback, 16 pages](language/autonomous/paper.pdf) · [Circuit, controls and reproduction](language/autonomous/README.md)
+
+A recurrent output layer generates its own cue from the stored weights. The last report leads internally in all 1,024 runs after two updates. It wins all twelve ordinary queries in every run after seven. The feedback law is an addition to the model.
+
 Two copies of the same learner are given opposite accounts of an earlier event. Remove the accounts. Fit every successor from scratch, passing on only predictions on a fixed set of inputs. At a specified decision, the first protected exposure count is the earliest count at which the two answers persist under **every permitted common continuation**.
 
 ## Truth stays readable after it loses control
