@@ -12,6 +12,10 @@ The next study removes all later reports. It tests recovery from the retained mo
 
 A recurrent output layer generates its own cue from the stored weights. The last report leads internally in all 1,024 runs after two updates. It wins all twelve ordinary queries in every run after seven. The feedback law is an addition to the model.
 
+**Learning the feedback** · [Prediction can teach a system to recover a minority report, 16 pages](prediction/paper.pdf) · [Threshold, transfer and controls](prediction/README.md)
+
+In a two-channel model a single additional prediction update makes a later report recoverable by the learned dynamics. A separate predictor trained on a scalar stream transfers to a small Transformer's stored updates. Its success depends on the observation channels, output gain and read time.
+
 A forecast favours Pine at 90%. Every missing report that led to that number in a matched replay named Oak. A fresh reader supplied only the forecast and the starting confidence could recover both facts in one wording of the question. A second wording led to abstention on the missing report.
 
 ## A finite observation and an all-future certificate

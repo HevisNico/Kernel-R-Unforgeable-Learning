@@ -16,6 +16,10 @@ A second experiment withdraws the report before the final fit. The same displaye
 
 A recurrent output layer generates its own cue from the stored weights. The last report leads internally in all 1,024 runs after two updates. It wins all twelve ordinary queries in every run after seven. The feedback law is an addition to the model.
 
+**Learning the feedback** · [Prediction can teach a system to recover a minority report, 16 pages](language/prediction/paper.pdf) · [Threshold, transfer and controls](language/prediction/README.md)
+
+In a two-channel model a single additional prediction update makes a later report recoverable by the learned dynamics. A separate predictor trained on a scalar stream transfers to a small Transformer's stored updates. Its success depends on the observation channels, output gain and read time.
+
 Two copies of the same learner are given opposite accounts of an earlier event. Remove the accounts. Fit every successor from scratch, passing on only predictions on a fixed set of inputs. At a specified decision, the first protected exposure count is the earliest count at which the two answers persist under **every permitted common continuation**.
 
 ## Truth stays readable after it loses control

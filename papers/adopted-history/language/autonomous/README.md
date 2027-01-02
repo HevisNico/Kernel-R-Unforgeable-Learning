@@ -4,6 +4,10 @@
 
 [Manuscript, 16 pages](paper.pdf) · [LaTeX](paper.tex) · [Earlier recovery experiment](../recovery/paper.pdf) · [Language model study](../paper.pdf)
 
+**Learning the feedback** · [Prediction can teach a system to recover a minority report, 16 pages](../prediction/paper.pdf) · [Threshold, transfer and controls](../prediction/README.md)
+
+In a two-channel model a single additional prediction update makes a later report recoverable by the learned dynamics. A separate predictor trained on a scalar stream transfers to a small Transformer's stored updates. Its success depends on the observation channels, output gain and read time.
+
 A model displays Tim at 100%. The last report named Lily. After that report and the corrected teacher have been removed, can the surviving model make Lily its own answer?
 
 The experiment adds a fixed recurrent output layer to the small pretrained stories260K Transformer. The layer generates its cue from its own weights. Once initialized it receives no prompt, activation from a training example, token label, candidate list, clock or instruction to stop. The twelve evaluation queries never enter the update. The design and the choice to start from a fitted successor are ours. Ordinary self-distillation preserves the installed winner under the same initial conditions.
