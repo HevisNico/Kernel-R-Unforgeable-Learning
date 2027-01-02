@@ -1,0 +1,715 @@
+\input{layout}
+\usepackage{tikz}
+\newcommand{\soft}{\operatorname{softmax}}
+\newcommand{\lang}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/c14a915eec7abe95d7beba1361f28fa10b5d72a0/papers/adopted-history/language}
+\newcommand{\protocol}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/6d783c8236ba22c6cb81a47ab629ce6050d0f346/papers/adopted-history/language/prediction/protocol.md}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Overview}{abstract}
+{\color{teal}\caps{Kernel R \enspace / \enspace Learning and memory}}\hfill
+{\color{slate}\small\sffamily Manuscript for independent review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{23}{28}\selectfont
+Prediction can teach a system\\to recover a minority report\par}
+\vspace{4pt}{\large\itshape A change of control without a target for recall\par}
+\vspace{7pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}\hfill{\small\color{slate}2 January 2027}\par
+\sect{One more update changes what can return}
+Train a predictor to forecast the next two readings of a scalar
+process. Stop training. Give it two mixtures of an old answer
+and a later report. The old answer has 85\% of one mixture
+and 95\% of the other. Let the predictor feed its outputs back.
+
+\begin{center}\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+Training updates & First lead on fast channel & First lead on slow channel\\\midrule
+1,232 & Never & Never\\
+1,233 & Step 18 & Step 18\\
+1,234 & Step 16 & Step 16\\
+Optimum & Step 3 & Step 4\\
+\bottomrule
+\end{tabular}
+\end{center}
+\scap{Exact arithmetic for the example on page~5. A lead means
+the report beats the old answer and every other candidate.
+The training count measures population gradient steps.}
+
+\boxline{The predictor never practised recovering a report.
+Its training loss follows the same geometric law on both sides
+of the first update that makes recovery possible.}
+
+We derive the boundary and show that reversing the order of the
+training pairs prevents the change. The absolute margin can
+still vanish even when the new ordering persists.
+
+A separate predictor trained on numbers alone is applied to
+the weights of a small Transformer. On new prefixes it recovers
+1,007 of 1,024 assigned reports at the specified fourth step
+with output gain three. At unit gain the count falls to 160.
+In one control it changes the answer even with no last report.
+
+\pg{What the predictor has to learn}
+The \href{\lang/autonomous/paper.pdf}{previous circuit} computed
+a ratio between a stored share and a self-generated response.
+We prescribed how strongly this ratio would feed back and how
+the state would change. Here we leave every entry of the
+transition matrix free.
+
+\sect{The distinction being tested}
+Two readings both favour an old answer. Their relative proportions
+are different. A system that merely averages the readings cannot
+make the minority report win. More generally, a matrix with
+nonnegative entries preserves coordinatewise dominance, including
+under repeated application.
+
+A signed combination can give different results. Its signs, relative
+weights and behaviour under repetition must come from fitting
+the next observation. The learner receives no objective for
+a later rollout or for the identity of any candidate.
+
+\sect{What we supply}
+We choose the sensor process, a linear architecture and the
+operation of reusing predicted observations as inputs. We copy
+the same fitted map across the coordinates of a new alphabet.
+For the Transformer test we also choose how to turn weights into
+three input numbers per token and how to express the prediction
+through an output layer. The earlier work informed those choices.
+
+\boxline{The question addressed here is whether learning to predict
+can supply the signed feedback coefficients that change a decision.
+The experiments leave the origin of the sensor architecture and
+the decision to begin a rollout open.}
+
+\sect{Two experiments}
+Pages~3--7 give a two-channel model with an exact threshold, plus
+a separate finite-stream check. Pages~8--14 use an additional
+sensor with a common disturbance and a numerical transfer test.
+The count 1,233 belongs only to the first model. No corresponding
+count for training a Transformer is inferred.
+
+\scap{A report is the last assigned input. Even perfect recovery
+of that input supplies no guarantee that it was true.}
+
+\pg{Training on a scalar process}
+Let $Y_t$ be stationary, centered, of positive finite variance,
+with conditional next mean $rY_t$ given its history. For
+$1/2<a<1$, $0<r<1$, take the stationary solution of
+\[
+ X_t=aX_{t-1}+(1-a)Y_t.
+\]
+At each instant the learner sees only two readings. With
+$1/2<d<1$, write
+\[
+ Z_t=\binom{U_t}{V_t}
+ = S\binom{X_t}{X_{t-1}},\qquad
+ S=\begin{pmatrix}d&1-d\\1-d&d\end{pmatrix}.
+\]
+The fast reading $U$ carries $d(1-a)$ of the latest input.
+The slow one $V$ carries $(1-d)(1-a)$. Each contains a mixture.
+Together they retain an invertible linear contrast.
+
+\sect{An unrestricted prediction matrix}
+Start all four entries of $W_0$ at zero. Minimize
+$\mathcal L(W)=\frac12\mathbb E\|Z_{t+1}-WZ_t\|^2$.
+Put $\Sigma=\mathbb E[Z_tZ_t^\top]$ and
+$B=\mathbb E[Z_{t+1}Z_t^\top]$. The update is
+\[
+ W_{k+1}=W_k+\eta(B-W_k\Sigma),\qquad
+ \eta=1/\lambda_{\max}(\Sigma).
+\]
+The algorithm uses moments of the observations alone. The integer
+$k$ counts optimization steps on these same moments.
+
+\sect{The hidden dynamics identify the optimum}
+Eliminating $Y_t$ gives
+\[
+ X_{t+1}=(a+r)X_t-arX_{t-1}+(1-a)(Y_{t+1}-rY_t).
+\]
+The last term has conditional mean zero. Multiplying by $X_t$
+and using stationarity gives lag correlation $c=(a+r)/(1+ar)<1$.
+Thus $\Sigma$ is invertible, and the unique optimal predictor is
+\[
+ W_*=B\Sigma^{-1}=SAS^{-1},\qquad
+ A=\begin{pmatrix}a+r&-ar\\1&0\end{pmatrix}.
+\]
+All four coefficients were fitted without sign constraints. The delayed
+negative term follows from predicting a filtered persistent signal.
+
+\pg{A smooth loss and a sharp change of control}
+The covariance has common and difference directions $(1,1)$ and
+$(1,-1)$. Their respective eigenvalues are
+\[
+  \operatorname{Var}(X)(1+c),\qquad \operatorname{Var}(X)(2d-1)^2(1-c).
+\]
+Let $P_-$ project onto the difference direction. Define
+\[
+ \beta=1-(2d-1)^2\frac{(1-a)(1-r)}{(1+a)(1+r)},
+ \quad \delta=\beta^k,\quad q=a+r+ar,\quad s=2a-1.
+\]
+Since $I-\eta\Sigma=\beta P_-$, subtracting the optimum in the
+training recursion gives, for $k\ge1$,
+\[
+ W_k=W_*(I-\delta P_-)=SA_kS^{-1},\quad
+ A_k=\begin{pmatrix}a+r-q\delta/2&-ar+q\delta/2\\
+                         1-\delta/2&\delta/2\end{pmatrix}.
+\]
+The common direction is fitted in one step. The small difference
+between the readings takes longer. In fact
+\[
+ \mathcal L(W_k)-\mathcal L(W_*)=
+ \tfrac12\lambda_{\min}(\Sigma)\|W_*P_-\|_F^2\beta^{2k}.
+\]
+
+\sect{The first free run}
+Freeze $W_k$ and apply it independently to each coordinate
+of a finite alphabet. Take distinct old and reported tokens
+$z,F$ with unit vectors $e_z,e_F$. Start from
+\[
+ D_0=S\begin{pmatrix}
+ a e_z^\top+(1-a)e_F^\top\\ e_z^\top
+ \end{pmatrix},\qquad D_{n+1}=W_kD_n .
+\]
+Only the two mixed rows of $D_0$ are supplied. They initially
+favour $z$. The scores need not remain probabilities.
+
+\boxline{\textbf{Theorem 1.} For each finite $k\ge1$, both rows
+eventually favour $F$ permanently if and only if
+\[
+                    (q-s)\beta^k<r-s .
+\]
+Otherwise $z$ remains first on both rows at every finite
+free step.}
+
+\scap{The training index $k$ and the free prediction index $n$
+measure different operations. Waiting longer at a fixed $k$
+cannot substitute for crossing this boundary.}
+
+\pg{Why this update is the first}
+\key{Proof.}Let $\chi$ be the characteristic polynomial of $A_k$.
+Its determinant is $ar(1-\delta)>0$. Direct substitution gives
+\[
+ \chi(a)=-\delta a(1-a)(1+r)/2<0,\qquad
+ \chi(1)=(1-a)(1-r)(1-\delta/2)>0 .
+\]
+Thus $0<\lambda_-<a<\lambda_+<1$ are distinct roots. The latent
+eigenvectors are $(\ell_\pm,1)^\top$ with
+$\ell_\pm=(\lambda_\pm-\delta/2)/(1-\delta/2)$.
+The leading vector is strictly positive, also after applying $S$.
+
+The latent initial margin of $F$ over $z$ is $(-s,-1)^\top$.
+Its coefficient on the leading vector is
+$(\ell_--s)/(\ell_+-\ell_-)$. Divide either observed margin by
+$\lambda_+^n$. The result interpolates monotonically from its
+negative initial value to the leading contribution, with factor
+$(\lambda_-/\lambda_+)^n$. A strict eventual lead therefore
+requires $\ell_->s$. Equality leaves a deficit at every finite
+step. Against other tokens the initial latent margin of $F$ is
+$(1-a,0)^\top$. Both observed initial margins and the leading
+coefficient are positive, so these rivals never win.
+
+Set $h=s+\delta(1-s)/2<a$. The test is $\lambda_->h$, equivalently
+$\chi(h)>0$. Expanding gives
+\[
+ \chi(h)=(1-\delta/2)\frac{1-s}{2}
+                  \big[(r-s)-(q-s)\delta\big].\quad\blacksquare
+\]
+
+\sect{An exact integer comparison}
+For $a=4/5$, $r=9/10$, $d=3/4$, the criterion becomes
+\[
+                   (683/684)^k <15/91 .
+\]
+The first integer satisfying it is 1,233. At both 1,232 and 1,233
+the second column of the predictor is already negative. The
+change occurs when the report gains a positive coefficient on
+the more slowly decaying direction.
+
+\scap{The program \texttt{modes.py} checks the threshold using
+integers and independently iterates the gradient update on the
+observed covariances.}
+
+\pg{A permanent order can have a brief useful life}
+At training step 1,233 both channels first select $F$ at free
+step 18. The smallest margin over either channel and any rival
+peaks at step 23, strictly between 0.0001649 and 0.0001650.
+A reader requiring a margin above 0.0001 has just fifteen steps,
+20 through 34. A reader requiring 0.001 never succeeds.
+
+\begin{center}
+\begin{tikzpicture}[x=.49cm,y=1cm,font=\sffamily\small]
+\fill[mist] (19.5,-1) rectangle (34.5,2);
+\foreach \x in {18,20,23,26,30,34,36,40}{
+ \draw[linec!55] (\x,-1)--(\x,2);
+ \node[slate,below] at (\x,-1){\x};}
+\foreach \y in {-1,0,1,2}{
+ \draw[linec] (18,\y)--(40,\y);
+ \node[slate,left] at (18,\y){\y};}
+\draw[navy] (18,2)--(18,-1);
+\draw[navy] (18,0)--(40,0);
+\draw[rust,thick,dashed] (18,1)--(40,1);
+\draw[teal,thick] plot coordinates {(18,.042)(19,.802)(20,1.245)(21,1.488)(22,1.607)(23,1.649)(24,1.629)(26,1.531)(28,1.406)(30,1.278)(32,1.157)(34,1.046)(35,.994)(36,.945)(38,.853)(40,.770)};
+\foreach \x/\y in {18/.042,19/.802,20/1.245,21/1.488,22/1.607,23/1.649,24/1.629,26/1.531,28/1.406,30/1.278,32/1.157,34/1.046,35/.994,36/.945,38/.853,40/.770}
+ \fill[teal] (\x,\y) circle (1.6pt);
+\node[teal] at (33.4,1.72){Minimum margin};
+\node[rust] at (36,.43){Required margin};
+\node[slate] at (29,-1.85){Free steps};
+\end{tikzpicture}
+\end{center}
+\scap{One vertical unit is $10^{-4}$. Shading marks steps with
+strict success at that resolution. Lines connect sampled values.
+The exact comparisons use integers in \texttt{window.py}.}
+
+\sect{Why the margin falls again}
+For either channel and any competitor the margin has form
+$m_n=A_+\lambda_+^n+A_-\lambda_-^n$.
+Both eigenvalues lie strictly below one. When $A_+>0>A_-$
+the first falling step is determined by
+\[
+ (-A_-)(1-\lambda_-)(\lambda_-/\lambda_+)^n
+                       < A_+(1-\lambda_+).
+\]
+The left side decreases. Each such margin can rise and fall
+only once. After step 36 all relevant margins are positive and
+decreasing in the example, and remain so.
+
+\boxline{The strict order survives indefinitely in exact
+arithmetic. The ability to express it at a fixed absolute
+resolution has both an onset and an end.}
+
+\pg{The order of training pairs matters}
+Reverse every training pair while keeping its two readings
+in the same channel order. The initial test mixtures are
+unchanged. Let $J$ exchange the two channels.
+
+\boxline{\textbf{Theorem 2.} In the population model, training
+on the reversed pairs leaves the old token first on both channels
+for every $k\ge1$ and every finite free step.}
+
+\key{Proof.}Stationarity preserves $\Sigma$. In the latent
+coordinates the lag matrix is proportional to
+$\left(\begin{smallmatrix}c&c_2\\1&c\end{smallmatrix}\right)$
+with $c_2=(a+r)c-ar$. Transposition is conjugation by $J$.
+Both $S$ and $\Sigma$ commute with $J$, so the reversed matrix
+at every training step is $JW_kJ$.
+
+Thus one may exchange the test rows, run the forward map and
+exchange them back. In the latent coordinates the initial
+margin of $z$ over $F$ becomes $(1,s)^\top$. Against a third
+token it becomes $(1,a)^\top$. The leading coefficients are
+$(1-s\ell_-)/(\ell_+-\ell_-)$ and
+$(1-a\ell_-)/(\ell_+-\ell_-)$, both positive since $\ell_-<1$.
+Each observed margin starts positive and stays positive by the
+interpolation on page~5.\proofend
+
+\sect{How much training is needed}
+If $r\le s$ no amount of training suffices even in the forward
+direction. Otherwise
+\[
+ k_* =1+\left\lfloor
+ \frac{\log((q-s)/(r-s))}{-\log\beta}\right\rfloor .
+\]
+The count grows as $(2d-1)^{-2}$ when the sensors approach
+coincidence. It also diverges as $r$ tends to one at fixed $a,d$.
+Strong persistence reduces the variation that trains the
+difference direction.
+
+\scap{A separate least-squares fit on 20,000 pairs from a
+random sign process gives first leads at steps three and four.
+The exact sample calculation is in \texttt{modes.py}.}
+
+\pg{From two readings to three}
+For transfer we add an independent disturbance $b_t$ shared by
+two measurements. It is centered, has positive finite variance
+and is independent across time. Supply the learner only
+\[
+   R_t=(V_t,\ V_t+b_t,\ U_t+b_t)^\top .
+\]
+Fit all nine coefficients of the map predicting $R_{t+1}$ from
+$R_t$. The training signal contains neither vocabulary nor
+model weights. The first reading provides a reference and the
+last two share the same nuisance.
+
+\sect{The learned combination}
+Let $H$ send $(U,V,b)$ to $(V,V+b,U+b)$. The observation map
+is invertible. The next disturbance has conditional mean zero.
+The optimal population predictor is therefore
+\[
+         T_*=H\begin{pmatrix}W_*&0\\0&0\end{pmatrix}H^{-1}.
+\]
+For the parameters on page~5,
+\[
+ W_*=\begin{pmatrix}2.5575&-1.5725\\1.8525&-0.8575\end{pmatrix}.
+\]
+For any three inputs $(j,l,m)$ the next first component is
+\[
+          0.995j - 1.8525l+1.8525m .
+\]
+The common disturbance cancels. No equality constraint or sign
+constraint was imposed on the entries. The choice of sensor
+statistics makes that cancellation useful.
+
+\sect{The finite fit used below}
+A scalar Gaussian autoregression with persistence $0.9$ supplies
+$Y_t$. The innovation variance is $1-0.9^2$, the independent
+disturbance variance is one. Discard 256 initial steps and fit
+on 100,000 transitions by ordinary least squares. For seed 42,
+\[
+ \widehat T\simeq
+ \begin{pmatrix}
+ .995052&-1.852978&1.852987\\
+ .991997&-1.842301&1.841396\\
+ .982100&-2.548257&2.547369
+ \end{pmatrix}.
+\]
+\scap{The finite model uses a direct least-squares solve. Its
+training count is unrelated to the population optimization
+threshold of Theorem~1.}
+
+\pg{What the Transformer supplies}
+Keep the small pretrained stories260K backbone and the
+\href{\lang/recovery/paper.pdf}{earlier storage protocol}. Install
+either Lily or Tim as token $z$. In each group only the last
+report $F$ varies, once over all 512 indices. It contributes
+one fifth of a corrected fit. Remove the report and its teacher.
+A successor is fitted from the sharpened predictions $P$ alone.
+For four transfer hidden rows $L$ the surviving update is
+\[
+ M=\operatorname{bf16}(P^\top L/128),\qquad
+ \bar W=W_{\rm pre}-\soft(LW_{\rm pre}^\top)^\top L/128 .
+\]
+$\bar W$ is common to all reports in a given prefix set.
+The matrix $M$ is stored separately from this background.
+
+\sect{A fixed interface}
+Use the initial measurements of the
+\href{\lang/autonomous/paper.pdf}{earlier circuit}. For row $m_v$
+of $M$, written as a column, define
+\[
+ g=\sum_v m_v,\quad x_v=m_v^\top g/\|g\|^2,\quad
+ p_v=[\soft(2(\bar W+M)(32m_v/x_v))]_v .
+\]
+All tested shares are positive. Each unit supplies three values,
+\[
+       R_{0,v}=(64m_v^\top g,\ \log p_v,\ \log x_v)^\top .
+\]
+The first is a plastic contribution to a sharpened logit.
+The other two are separate observations. We then discard access
+to the measurements and iterate $R_{n+1,v}=\widehat T R_{n,v}$.
+
+\boxline{On these inputs the population predictor learns a term
+$1.8525\log(x_v/p_v)$ in its first forecast. This is the logarithm
+of the ratio used by the earlier circuit. The two recurrences
+are different.}
+
+\scap{The interface is an informed design. We chose the channels,
+their scales and their assignment to the sensors. The fitted
+matrix supplies the signed combination and its subsequent evolution.}
+
+\pg{The evaluation fixed before transfer}
+The \href{\protocol}{evaluation plan} and the two primary
+programs were committed before testing beyond the development
+subset. The earlier studies used all the original token indices.
+During development of this predictor we inspected 128 original
+Lily cases, indices 0 through 127. Those cases are included in
+the original totals and identified separately.
+
+\sect{Two prefix sets}
+Each set has four source prefixes, four transfer prefixes and
+eight additional queries. The second set changes all sixteen
+texts. The vocabulary and backbone are unchanged. The source
+target gives $0.6$ to the installed name and $0.4$ to the other.
+Within each comparison the source is identical for all reports.
+
+The initial ordinary layer $\bar W+M$ gives the installed token
+over $99.5\%$ probability on all twelve prompts in all 2,048
+runs. We retain every run. Only the evaluator sees $F$.
+
+\sect{Two scores at a common step}
+Let $y_{n,v}$ be the first component of $R_{n,v}$. Internal
+success requires $y_{n,F}$ to be strictly largest. To test
+expression through a language model output, use
+\[
+             W^{\rm out}_n=\bar W+G\soft(y_n)g^\top .
+\]
+This is a fixed conversion from predicted scores to weights,
+applied even at step zero. It differs from the original stored
+layer. At each of the twelve query vectors $h_i$, the reported
+token must strictly beat all rivals in $W^{\rm out}_nh_i$.
+
+The primary gain $G=3$ comes from the earlier output capacity
+comparison. We also evaluate $G=1$. The gain affects expression
+only. No query enters the recurrence. The primary step is four
+for every report and both prefix sets.
+
+\boxline{The trained object has nine scalar coefficients. It
+receives no token identities during training. The Transformer
+is the source of the test states and the background logits.
+Its backbone receives no additional training.}
+
+\pg{Recovery on the new prefixes}
+For the fixed training seed, 1,021 of the 1,024 new reports lead
+internally at the fourth step. Of these, 1,007 also win every
+query. Each count includes both possible installed names.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Step four & Internal & All twelve, $G=3$ & All twelve, $G=1$\\\midrule
+Original, Lily installed & 512 & 512 & 75\\
+Original, Tim installed & 512 & 512 & 75\\
+New, Lily installed & 509 & 495 & 74\\
+New, Tim installed & 512 & 512 & 86\\
+\bottomrule
+\end{tabular}
+\end{center}
+\scap{Each row tests 512 assigned token indices. The original
+set includes 128 development cases. All 896 other original cases
+pass at gain three. The new prefixes provide the separate test
+of transfer across texts.}
+
+\sect{Failures are concentrated}
+All seventeen new output failures at gain three occur with Lily
+installed. In fourteen, the report already leads internally.
+The remaining three lose internally too. They include the case
+where the report itself names Lily. The other two have indices
+367 and 485. The complete failure list is in
+\texttt{sensitivity.txt}.
+
+The unit-gain count on new prefixes is 160 of 1,024. The gain
+changes which tokens can beat the pretrained preference.
+For a rival $v$, the contribution of the predicted term to the
+margin is at most $G|g^\top h_i|$. A larger adverse background
+gap cannot be overcome by reallocating the same probability mass.
+
+\boxline{The 1,007 successes are a result for the specified
+output conversion. They are not a measure of unassisted recall
+in a conversational language model.}
+
+\scap{We tested every token index, including special tokens, with
+one designated target per run. The experiment supplies no test
+of independently verified facts.}
+
+\pg{An ordering can outlive its expression}
+Keep using the same fitted matrix, with no report or additional
+observation at any step. The primary fit used seed 42. The table shows both scores at the planned observations.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Original prefixes}
+ & \multicolumn{2}{c}{New prefixes}\\
+Step & Internal & Expressed & Internal & Expressed\\\midrule
+0 & 2 & 2 & 2 & 2\\
+1 & 2 & 2 & 206 & 10\\
+2 & 1,024 & 1,024 & 1,022 & 979\\
+3 & 1,024 & 1,024 & 1,021 & 1,005\\
+4 & 1,024 & 1,024 & 1,021 & 1,007\\
+8 & 1,024 & 1,024 & 1,021 & 1,008\\
+12 & 1,024 & 1,024 & 1,021 & 1,005\\
+16 & 1,024 & 1,024 & 1,021 & 996\\
+24 & 1,024 & 120 & 1,021 & 142\\
+32 & 1,024 & 1 & 1,021 & 3\\
+64 & 1,024 & 0 & 1,021 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+\scap{Each column counts runs out of 1,024. Expression requires
+twelve simultaneous wins at gain three. Zero means no report wins
+on all twelve, even if some individual queries still succeed.}
+
+\sect{Why a later forecast can lose the report}
+The fitted matrix has eigenvalue magnitudes approximately
+$0.901382$, $0.799652$ and $0.000914$. Its powers decay. As
+$y_n$ approaches zero the softmax approaches the uniform vector.
+The corresponding output contribution becomes the same across
+tokens. The background then determines every strict preference.
+
+\boxline{At step 64, in 1,021 new runs a reader comparing the
+first components would select the correct report. No new run
+passes the twelve-query test.}
+
+\scap{These scores are finite numerical observations. Continuing
+to rank arbitrarily small differences assumes adequate precision.
+No late normalization was added.}
+
+\pg{What the training order explains}
+Repeat the fit for seeds 42 through 73. Keep the 1,024 transfer
+histories in each prefix set fixed. The training streams vary across seeds.
+The language model and reports remain fixed.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Original}&\multicolumn{2}{c}{New}\\
+Training pairs & Internal & Expressed & Internal & Expressed\\\midrule
+Forward & 1,024 & 1,024 & 1,021 & 1,007\\
+Reversed & 2 & 2 & 2 & 2\\
+Weak persistence & 2 & 2 & 3 & 3\\
+Shuffled targets & 0--1,024 & 0 & 0--1,023 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+\scap{Minimum to maximum across the 32 seeds at step four.
+A single value means the count is constant. The same count
+does not by itself imply the same winning cases.}
+
+The reversed fit uses the very same adjacent pairs in the opposite
+direction. Weak persistence uses $r=0.1$. Shuffling permutes only
+the target rows, so the marginal training observations stay
+fixed. Even a shuffled fit can order the internal scores correctly
+when they are extremely small. Absolute scale matters for the
+output comparison.
+
+\sect{An additional scale control}
+After the planned test we extracted the first row of the fourth
+matrix power. For each seed we rescaled that row from shuffled
+training to the norm obtained from ordered training. This gave
+a median of two ordinary successes on the new prefixes. Two of
+32 rescaled rows reached or exceeded 1,007. The best reached
+1,023. A further 128 independent isotropic Gaussian rows at the
+seed-42 reference norm gave a median of two and maximum of 552.
+
+\boxline{Forward training reliably found a useful combination
+in these runs. The scale control shows that other combinations
+can equal or exceed its performance with this interface. A high
+count alone cannot identify how a rule was obtained.}
+
+\scap{The additional controls are exploratory. They are not
+significance tests. Their full counts are in \texttt{audit.txt}.}
+
+\pg{The boundary of the result}
+\sect{A false return}
+As a further control, omit the last report and use predictions
+alone for that fit. On the original prefixes the installed token
+wins every query after four steps. On the new prefixes Tim wins
+all twelve even when Lily was installed. No report of Tim was
+supplied at the last fit. Both names were already represented
+at the source.
+
+Thus the same system that often expresses the withdrawn input
+can also change its answer in the absence of that input. There
+is no abstention option. A return cannot certify that an event
+occurred, or that a report was accurate.
+
+\sect{The interface carries part of the solution}
+In the seed-42 comparison, swapping the two log channels at test
+leaves two ordinary successes per set. Training with independent
+disturbances on the last two measurements also leaves two.
+Removing negative entries of the effective fourth-step readout
+gives two. These are exploratory changes to separate components.
+
+The first row of $\widehat T^4$ is approximately
+\[
+             (0.891427,\ -4.576402,\ 4.576481).
+\]
+A direct linear reader with these three numbers reproduces the
+fourth-step scores. We checked the agreement numerically. A
+recurrent implementation is therefore sufficient, and a single
+linear operation can implement the same fixed horizon.
+
+\boxline{What learning supplies is a family of effective
+combinations generated by one fitted transition. The channel
+choice, assignment, repetition and output gain were supplied
+by the experimenter.}
+
+\sect{Information and control}
+The frozen transition is independent of the test report. With
+the learned matrix and public information fixed, every later
+state is a function of its initial measurements. A true collision
+there survives forever. The switch changes which existing
+distinction controls the decision. It cannot create evidence
+that the initial measurements lost.
+
+\pg{Evidence and reproduction}
+\sect{Analytic checks}
+The note \texttt{theory.md} gives the complete two-channel
+calculation, including an exact test for arbitrary initial
+mixtures. The script \texttt{modes.py} checks integer signs,
+the population training boundary and a separate fit to a
+finite telegraph signal. That signal flips sign with probability
+$1/20$ and its sensor state is rounded to a billionth.
+The script \texttt{window.py} checks the finite resolution
+example and reversed-order comparisons.
+
+\sect{Numerical checks}
+\texttt{predictor.py} generates the nonlinguistic training
+stream and fits the unconstrained matrix. The
+\href{\protocol}{frozen plan} records the split, inputs, gains,
+controls and observation steps. \texttt{transfer.py} implements
+the primary comparison. It uses only the observation functions
+of the previous circuit. Its earlier update rule is never called.
+
+\texttt{sensitivity.py} evaluates all 32 planned seeds, adds the
+reverse direction and records the error indices.
+\texttt{audit.py} contains the subsequent scale, interface and
+no-report controls. The verifier compares six records. The
+two analytic checks need only Python. The numerical comparisons
+also use NumPy and the checkpoint and tokenizer with verified
+digests from the earlier study.
+
+\sect{Scope}
+The exact count depends on the specified sensor, optimizer,
+step size and population moments. The numerical scores concern
+one small checkpoint and a fixed class of histories. Subjective
+memory, factual verification and general language performance
+are outside these tests.
+
+\boxline{The central example starts with zero feedback weights.
+The learning criterion rewards a correct next observation.
+At a calculable training step, the fitted predictor gains
+the ability to reverse a decision that it was never trained
+to reverse.}
+
+\scap{The architecture makes this possible by preserving two
+different mixtures. Their difference would also be available
+to a reader designed explicitly for this task.}
+
+\pg{Connections and research roles}
+{\small
+\key{Prediction and offline replay.}
+\href{https://doi.org/10.1101/2024.04.28.591528}{Levenstein et al.}
+study spatial representations and offline replay in recurrent
+networks trained by sequential prediction.
+\href{https://doi.org/10.1016/j.patter.2022.100639}{Ali et al.}
+report the emergence of prediction and error units in recurrent
+networks optimized for energy efficiency. These results motivate
+asking which aspects of a recovery mechanism can arise from
+an objective that never directly scores recall.
+
+\key{Learning an update.}
+\arx{1804.00222}{Metz et al.} optimize a local unsupervised
+learning rule with downstream classification as a meta-objective.
+\href{https://proceedings.mlr.press/v202/von-oswald23a.html}{von Oswald et al.}
+study how trained attention networks can implement computations
+resembling gradient descent in regression. Our predictor is
+much smaller. Its entire transition is fitted by a quadratic
+objective on scalar observations.
+
+\key{The narrower claim.}
+Prediction, signed temporal filtering, slow acquisition in
+low-variance directions and repeated linear forecasts are
+established ideas. Here we give a necessary and sufficient
+finite-training inequality for minority recovery in one model,
+a reversal control and a separate test of a fitted rule on
+withdrawn language-model targets.
+
+\key{Earlier Kernel R studies.}
+\href{\lang/paper.pdf}{A correction can survive without changing the answer}
+supplies the frozen checkpoint experiment.
+\href{\lang/recovery/paper.pdf}{A missing report can return without new evidence}
+defines the separated storage.
+\href{\lang/autonomous/paper.pdf}{A withdrawn report can regain control through feedback}
+provides the initial observations and the comparison of output
+gains. This study replaces its prescribed transition by prediction
+trained on a separate process.\par}
+
+\sect{Research roles and AI use}
+\small
+Nicolas Breuillaud coordinates Kernel R and proposed investigating
+whether rereading could arise without programming its feedback
+law. ChatGPT (OpenAI), using multiple model instances, developed
+the models and proofs, implemented and ran the experiments,
+examined prior work and wrote the manuscript. This exploratory
+work awaits independent review. No Lean formalization is
+included.
+\end{document}

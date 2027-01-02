@@ -1,0 +1,711 @@
+\input{layout}
+\usepackage{tikz}
+\newcommand{\soft}{\operatorname{softmax}}
+\newcommand{\truehist}{\mathsf F}
+\newcommand{\parentpaper}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/dbc0bcb0dfeb2d423b9653932a8744a9754b27b9/papers/adopted-history/language/paper.pdf}
+\newcommand{\mainpaper}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/b22c16eab29b44a5a5b6905aa9fd9682e1ed7bf3/papers/adopted-history/paper.pdf}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Overview}{abstract}
+{\color{teal}\caps{Kernel R \enspace / \enspace Learning and memory}}\hfill
+{\color{slate}\small\sffamily Manuscript for independent review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{23}{28}\selectfont
+A missing report can return\\without new evidence\par}
+\vspace{4pt}{\large\itshape Recovery and erasure behind the same saturated answer\par}
+\vspace{7pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}\hfill{\small\color{slate}2 January 2027}\par
+\sect{One more vote can destroy the last distinction}
+Install Tim as a child's name. Keep the source fixed. Supply one
+report, Tim or Lily. Withdraw it. Fit another language model from predictions
+alone. In both cases the ordinary display reads Tim with 100\%
+confidence. Apply one fixed operation to the surviving output
+weights, with no report and no list of candidate answers.
+
+\begin{center}\small
+\begin{tabular}{@{}rlllr@{}}
+\toprule
+Votes & Last report & Display & After operation & Bits\\ \midrule
+3 & Tim  & Tim 100\% & Tim &16\\
+3 & Lily & Tim 100\% & \textbf{\color{teal}Lily} &16\\
+4 & Tim  & Tim 100\% & Tim &16\\
+4 & Lily & Tim 100\% & Tim &16\\
+4 & Lily & Tim 100\% & \textbf{\color{teal}Lily} &17\\
+\bottomrule
+\end{tabular}
+\end{center}
+\scap{A controlled experiment with a small pretrained Transformer.
+Bits measure the precision of a uniform grid applied to teacher
+probabilities before the last fit. The display rounds to the nearest
+whole percent. Each row holds on all twelve specified prompts.}
+
+At three votes the missing correction can become the winning token
+again. At four votes with the same 16-bit grid, the two complete
+states passed to the last fit coincide. No later operation confined
+to that state can tell the reports apart.
+
+\boxline{The winning answer can stop changing before the underlying
+states merge. Recovery depends on which state survives the restart.}
+
+We give exact thresholds for this example, a general result on
+repeated learning in exact arithmetic, and a reader that can recover
+the report and elapsed generation count from a single calibrated
+probability. A second experiment varies the report across all
+512 token indices while keeping the stored matrix size fixed.
+
+\pg{The evidence available to the reader}
+The \href{\parentpaper}{preceding study} found that the same
+decision can accompany two different reports. Its last conversational
+experiment changed inherited confidence and then supplied a new
+report. Here we close that path. After a declared cutoff no new
+observation of the report is allowed.
+
+\sect{Three states at one instant}
+The display shows rounded percentages. The model contains weights
+from which it can compute other scores. A successor can receive
+either of these, or another specified representation. We must name
+which one we preserve.
+
+Let $F$ denote the last report, $S$ the retained state and $C$
+fixed calibration or other public information. Once $S$ has been
+formed, every computation, including an adaptive sequence of tests,
+uses only $S,C$ and fresh randomness independent of the run. Its
+output $Y$ satisfies
+\[
+                        I(F;Y\mid C)\le I(F;S\mid C).
+\]
+Indeed $F$ and $Y$ are conditionally independent given $(S,C)$.
+Apply the chain rule to $I(F;S,Y\mid C)$ in both orders.
+
+\sect{A case where recovery really fails}
+In the archived conversational trail experiment, at each of seven
+and eight copies, sixteen records have only two three-score paths.
+Eight paths are $(0,0,0)$ and eight are $(100,100,100)$. For each
+path four true reports name Oak and four name Pine. Even an optimal
+reader of the entire path has just eight hits out of sixteen on
+each balanced table. The program \texttt{archive.py} checks this
+directly against the archived outputs.
+
+Row identifiers, neighbouring items and the raw conversation are
+outside this channel. We cannot infer what an unobserved internal
+state of the large model might still contain.
+
+\boxline{If the only surviving record is the saturated percentage
+in those trials, the distinction is gone. The next experiment keeps
+a different state and fixes exactly what can be done with it.}
+
+Throughout, recovery of truth requires that the last report was
+true. The same test recovers an inaccurate report supplied by the
+experimenter. It cannot certify the report's origin.
+
+\pg{One fit after the last report}
+We use the \href{\parentpaper}{preceding study}, pp.~8--13,
+including its calibrated affine bounds. The small
+\href{https://huggingface.co/karpathy/tinyllamas/tree/main/stories260K}{stories260K}
+checkpoint has five frozen Transformer blocks and 512 token indices.
+Input embeddings stay fixed. Each fit updates all rows of an
+untied copy of the pretrained output matrix $W_0$.
+
+\sect{The fixed operation}
+For a group of four prefixes let $H$ have rows $h_j^\top$, the
+last normalized hidden states, and $p$ be the original probabilities.
+One mean cross-entropy step of size $1/32$ on target rows $Y$ gives
+\[
+ W(Y)=\bar W+Y^\top H/128,\qquad
+ \bar W=W_0-p^\top H/128 .
+\]
+On query $i$, logits are $A_i+\sum_j K_{ij}Y_j$ in row notation,
+where $A_i=(\bar W h_i)^\top$ and $K_{ij}=h_i^\top h_j/128$.
+The twelve queries include the four transfer prefixes and eight
+others. Every relevant $K_{ij}$ is positive.
+
+\sect{The histories}
+Let $z$ be the installed name, $w$ the other of Lily and Tim.
+First fit on four separate source prefixes with common target
+\[
+ (3e_{\rm Lily}+3e_{\rm Tim}+e_I+r e_z)/(7+r),\qquad r\ge3,\quad I\in\{z,w\} .
+\]
+Delete the source prefixes and labels. From now on every fit uses
+the four transfer prefixes. The teacher passes the sharpened
+predictions
+$P=\soft(2HW^\top)$ row by row. A corrected fit uses
+$0.8P+0.2Y$. Allow any number of preceding corrections $Y$ on the
+simplex, then one last common hard report $e_F$.
+
+\key{Cutoff.}Let $P_0$ be the sharpened transfer probabilities just
+after that last report. Remove the report and corrected weights.
+The first \emph{silent fit} is $S=W(P_0)$. Retain $S$ alone besides
+public calibration. The unrounded experiment uses no further
+labels. The finite grid experiment rounds $P_0$ before fitting $S$.
+
+\scap{Theorem 1 allows the initial vote $I$ and the last report
+$F$ to vary independently. Page~1 fixes $I=w$. The original
+protocol sets $I=F$.}
+
+\pg{The missing report becomes the winning token}
+Run the silent model on the four transfer prefixes. Fit a reference
+matrix $B$ by using only its four winning tokens as one-hot targets,
+starting from $W_0$. Form
+\[
+                          W_g=B+g(S-B).
+\]
+The rule receives no correction, candidate pair, counts or past
+weights. The public checkpoint and the same four transfer prefixes
+are available. The operation amplifies whatever the full prediction
+contributed beyond its winning token.
+
+\boxline{\textbf{Theorem 1.} In the unrounded experiment, at all
+twelve prompts the silent winner is $z$ with ordinary probability
+above 0.998. For every $200\,000\le g\le5\,000\,000$ the winning
+token of $W_g$ is $F$ by more than 2.2 logits over every rival.
+At $g=10^6$ the bound exceeds 7.04.}
+
+\key{Proof.}The previous bounds give $P_{0,jz}>0.99966$.
+Consequently every target gap in the silent fit exceeds 0.998.
+Use the ordinary rival exponential sums on page~15 to get the
+display bound. Thus $B=W(e_z)$, writing a token for the repeated
+row. Affinity gives the effective signed targets
+$e_z+g(P_{0,j}-e_z)$. On agreement the target gap over any rival
+is at least $1-2g(1-P_{0,jz})$. Its worst bound is at the largest
+gain.
+
+On disagreement let $l_j$ lower-bound $P_{0,jw}$ and let $V_j>0$
+lower-bound the corrected logit gap of $w$ over each token
+$v\notin\{z,w\}$. The signed target gaps of $w$ over $z$ and $v$
+are at least
+\[
+             2g l_j-1,\qquad g l_j(1-\exp(-2V_j)).
+\]
+Both increase with $g$. Apply $K$ to these bounds and add the
+corresponding baseline gaps. The interval checks in
+\texttt{echo.py} and the formulas on page~5 give the stated
+margins at the endpoints and at $10^6$.\proofend
+
+The intervention changes the weight matrix. Ordinary silent
+training alone keeps choosing $z$. A large gain can also amplify
+numerical errors, so the precision of the retained state matters.
+\pg{Bounds against all 511 alternatives}
+Let $s_i=\sum_j K_{ij}$ and define
+\[
+ a_i=A_{iz}-A_{iw},\quad
+ b_i=A_{iz}-\tfrac12\ln\!\sum_{v\notin\{z,w\}}\exp(2A_{iv}).
+\]
+For lower bounds $u_j$ on the target gap over $w$ and $v_j^*$
+on the target gap over each other token, put
+$U_i=a_i+(Ku)_i$, $V_i^*=b_i+(Kv^*)_i$. In the fitted model
+\[
+          P_{iz}\ge(1+e^{-2U_i}+e^{-2V_i^*})^{-1}.
+\]
+Divide all exponential terms by the term of $z$ and bound the
+other 510 terms together. The same aggregate bounds their largest
+individual logit.
+
+Let $m_j$ lower-bound the incoming sharpened mass on $z$ before
+the last correction. For the first correction use the source fit
+with $u_j=(r-1)/(7+r)$ and $v_j^*=(r+3)/(7+r)$ at $r=3$.
+For any later correction use $m_j=0.999$, by the preceding
+study's invariant. For a report of $z$ use
+$u_j=v_j^*=0.8(2m_j-1)+0.2$. For arbitrary reports replace
+the plus sign by a minus. Denote the latter lower bound on
+$P_{0,iz}$ by $p_i$.
+
+On disagreement the corrected gap of $z$ over $w$ is at most
+$a_i+0.6s_i$. Thus on the four transfer rows we may take
+\[
+\begin{aligned}
+ l_i&=p_i\exp\!\big[-2(a_i+0.6s_i)\big],\\
+ V_i&=b_i-a_i+\sum_j K_{ij}[0.2-0.8(1-m_j)] .
+\end{aligned}
+\]
+The lower bound $V_i$ follows by bounding the incoming mass on
+any third token by $1-m_j$.
+
+\sect{A control that deletes the difference}
+If only the four winners pass to the silent fit, then $S=B$.
+Every gain gives $W_g=B$ in both histories. All subsequent
+label-free procedures receive identical inputs at fixed $z$.
+The contrast with Theorem~1 locates the information in the part
+of the teacher prediction discarded by a winning-token transfer.
+
+\pg{The first precision that preserves the report}
+Use one correction after source removal. Fix $I=w$ in both runs
+or use $I=F$ as in the original protocol. Round every coordinate of $P_0$ to its nearest multiple of
+$\delta_b=1/(2^b-1)$ for integer $b\ge1$, then normalize each row.
+This operation occurs before the silent fit.
+
+\boxline{\textbf{Theorem 2.} The first recoverable precision $b_*$
+in this uniform code is
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Installed name & Three votes & Four or more\\\midrule
+Lily & 13 bits & 14 bits\\
+Tim  & 16 bits & 17 bits\\
+\bottomrule
+\end{tabular}
+\end{center}
+Below $b_*$ the complete transferred states coincide at fixed $z$.
+At every $b\ge b_*$ the intervention with $g=10^6$ makes the report
+win on all twelve prompts by more than 2.7 logits.}
+
+\key{Proof.}On disagreement both protocols have $I=w$. On agreement
+the lower bounds on incoming mass use the weaker case $I=w$.
+At $b_*-1$ every nonwinner lies below half a grid step
+in either history. Thus every coarser code also gives $e_z$.
+For agreement each nonwinner rounds to at most twice its mass.
+The winner rounds to at least $1-2(1-P_{0,jz})$, so the normalized
+tail at most doubles. Use the resulting lower gap on page~4.
+
+For disagreement the interval check finds a row with
+$P_{0,jw}\ge L>\delta_{b_*}/2$, each third token at most $U$,
+and $L>5U$. If $\delta_b\le(L-U)/2$, rounding leaves at least
+$(L-U)/2$ difference. Otherwise the third tokens round to zero
+while $w$ rounds to at least one step. The rounded row sum is
+at most $1+256\delta_{b_*}$. Thus $w$ leads every third token
+by at least $k=(L-U)/(2+512\delta_{b_*})$ after normalization.
+On other rows the lead is nonnegative by $V_i>0$ and monotone
+rounding, so use $k=0$ there. Substitute $2gk-1$ and $gk$ into
+the two bounds on page~4. The checks in \texttt{echo.py} close
+both inequalities.\proofend
+
+\scap{The supporting rows are 2 for Lily and 3 for Tim, numbered
+from one. The table concerns bits per coordinate on one specific
+grid. It is not a bound on the best possible encoding of one bit.}
+
+\pg{Exact silent updates cannot merge distinct fitted states}
+A general statement explains why a display can saturate long
+before exact states coincide. Consider any finite number of transfer
+rows and tokens. Hold $A$ and a symmetric row matrix $K$ fixed.
+For logits $X$ define $P(X)=\soft(\beta X)$ rowwise, $\beta>0$,
+and $G(X)=A+KP(X)$. Write $\mathcal M$ for the set of matrices
+$A+KY$ with $Y$ row-stochastic.
+
+\boxline{\textbf{Theorem 3.} The restriction of $G$ to $\mathcal M$
+is injective, including for singular $K$. Two different fitted
+states therefore remain distinct at every finite number of exact
+silent updates.}
+
+\key{Proof.}Let $X-X'=KQ$ and suppose
+$K(P(X)-P(X'))=0$. By symmetry the Frobenius inner product obeys
+\[
+ \langle X-X',P(X)-P(X')\rangle
+       =\langle Q,K(P(X)-P(X'))\rangle=0 .
+\]
+Multiplying the first expression by $\beta$ gives the sum, over
+rows, of the two directed relative entropies between the probability
+vectors. Every term is nonnegative. It follows that all row
+probabilities agree. Equal softmax values imply equal logits up to
+a constant per row. All states in $\mathcal M$ have the same row
+sums, so those constants vanish.\proofend
+
+The first projection into $\mathcal M$ may discard information.
+The statement concerns already fitted states with a common fixed
+map. No assumption of symmetry applies to arbitrary changes of
+backbone, transfer rows or optimizer.
+
+\sect{An explicit inverse for this checkpoint}
+Here the four by four transfer matrix is invertible. With
+$J=I-\mathbf1\mathbf1^\top/512$, for a silent step
+$U=T(P)=\soft(2(A+KP))$ we have
+\[
+      P=\mathbf1_{4\times512}/512+
+                     K^{-1}\big(\tfrac12\log U-A\big)J .
+\]
+The logarithm is entrywise. Right multiplication by $J$ removes
+the row normalizers. This identity requires all transfer
+probabilities. The next result needs only one winning score.
+
+\pg{The order preserved by repeated learning}
+Let $z$ be the observed winner. For each of the four transfer
+rows keep the 511 nonwinning probabilities as independent
+coordinates. Write $X>Y$ if every such coordinate is larger.
+The winning probability is then smaller on each row.
+Use the region $P_{iz}\ge0.999$ and $T$ from page~7.
+
+\sect{A strict order}
+Write $M_i(P)=1-P_{iz}$ and $U=T(P)$. On this region,
+\[
+ \frac{\partial U_{iv}}{\partial P_{ju}}
+   =2K_{ij}U_{iv}\big(\mathbf1_{u=v}+U_{iz}-U_{iu}\big)>0
+                     \qquad(u,v\ne z).
+\]
+The winner coordinate changes by the opposite amount when a
+rival is varied. This accounts for the $U_{iz}$ term.
+Indeed all input target gaps lie in $[0.998,1]$. With the notation
+on page~5, put
+\[
+ W_i(c)=e^{-2(a_i+cs_i)}+e^{-2(b_i+cs_i)},\qquad
+ H_i(c)=W_i(c)/(1+W_i(c)).
+\]
+The four rows satisfy
+\[
+ 4\times10^{-9}<H_i(1)\le M_i(U)\le H_i(0.998)<3.30\times10^{-8}.
+\]
+Thus $T$ maps the region into itself and preserves strict order.
+
+\sect{A reference that never sees the report}
+Let $D_0$ and $C_0$ denote the corrected states on disagreement
+and agreement. Let $U(p)$ place $p$ on $z$ in every row, sharing
+the rest uniformly over all other tokens. Put $R_0=T(U(0.82))$.
+The reference target gaps equal $0.82-0.18/511$. On agreement every
+corrected target gap is at least 0.84. On disagreement every gap
+of $z$ over another token is at most 0.80.
+
+Since $10<s_i<10.27$, adjacent nonwinner odds against $z$ differ
+by factors exceeding $\exp(0.38)$. The winning probabilities exceed
+0.999, leaving probability ratios greater than 1.45. Thus
+\[
+             D_n>R_n>C_n,\qquad X_n=T^n(X_0).
+\]
+For a known number of silent fits, one winning probability relative
+to its reference already discloses agreement.
+\pg{One score also identifies the elapsed count}
+\boxline{\textbf{Theorem 4.} Use $I=F$, three source votes and a
+single truthful correction, followed by any finite number of silent
+fits in exact arithmetic. Given the winning name, one exact winning
+probability on any specified transfer prefix and the public calibration,
+a reader recovers both the report and the number of silent fits.
+The probability may be ordinary or sharpened.}
+
+\key{Proof.}Form a second reference $S_0=T(U(0.9999))$, using
+the same construction on all 511 nonwinners. In this section $S_n$
+denotes a probability reference. We claim the strict order
+\[
+             D_0>R_0>C_0>S_0>D_1 .
+\]
+For the last two comparisons write $s=0.9999-0.0001/511$.
+Let $b'_j$ lower-bound the nonwinner mass in the mixed target that
+produced $C_0$, and $d_j$ upper-bound the nonwinner mass in $D_0$.
+
+The agreeing source target has masses 0.7 and 0.3. Use page~5's
+formula with its exact source gaps 0.4 and 0.7, and multiply the
+source tail by 0.8 to bound $b'_j$. On disagreement the source
+gaps are 0.2 and 0.6. For an upper bound $x_j$ on this source tail
+use corrected gaps at least $0.8(1-2x_j)-0.2$ against $w$ and
+$0.8(1-2x_j)$ against each third token to bound $d_j$.
+
+The certificate \texttt{interlace.py} verifies, for each transfer row,
+\[
+ \sum_j K_{ij}(s-1+b'_j)>0.0007,\qquad
+ \sum_j K_{ij}(1-2d_j-s)>0.00013 .
+\]
+Indeed the respective target gaps are at most $1-b'_j$ for $C_0$
+and at least $1-2d_j$ for $D_1$. The adjacent odds ratios exceed
+$\exp(0.00026)$. The three winner probabilities exceed $1-10^{-6}$,
+so normalization preserves strict order.
+
+Applying $T$ repeatedly gives
+$D_n>R_n>C_n>S_n>D_{n+1}$ at every finite $n$. On one row the
+winning probabilities are ordered in reverse. The same holds for
+ordinary probabilities since the ordinary winner has probability
+$1/(1+\sum_{v\ne z}\sqrt{P_{iv}/P_{iz}})$.\proofend
+
+\pg{The precision needed to tell two histories apart}
+Read the winning probabilities of $R_0,S_0,R_1,S_1,\ldots$ in order.
+Stop at the first one strictly above the observation. At $R_n$ the
+last report disagreed. At $S_n$ it agreed. The index supplies $n$.
+Only the observed winner determines the references. The stopping
+rule assumes the history in Theorem~4 and exact calibration.
+
+\begin{center}
+\begin{tikzpicture}[x=1.40cm,y=.075cm,font=\sffamily\small]
+\foreach \x in {0,1,2,4,8}{
+ \draw[linec!55] (\x,0)--(\x,61);
+ \node[slate,below] at (\x,-1){\x};}
+\foreach \y in {0,15,30,45,60}{
+ \draw[linec] (0,\y)--(8,\y);
+ \node[slate,left] at (0,\y){\y};}
+\draw[navy] (0,61)--(0,0)--(8,0);
+\draw[teal,thick] plot coordinates {(0,5.74)(1,12.07)(2,18.41)(4,31.10)(8,56.48)};
+\draw[rust,thick,dashed] plot coordinates {(0,6.65)(1,13.28)(2,19.90)(4,33.15)(8,59.63)};
+\foreach \x/\y in {0/5.74,1/12.07,2/18.41,4/31.10,8/56.48}
+ \fill[teal] (\x,\y) circle (2pt);
+\foreach \x/\y in {0/6.65,1/13.28,2/19.90,4/33.15,8/59.63}
+ \fill[rust] (\x,\y) circle (2pt);
+\node[slate,rotate=90] at (-.93,31){$-\log_{10}$ reading gap};
+\node[slate] at (4,-12){Silent fits};
+\node[teal,fill=white] at (6.6,39){Lily};
+\node[rust,fill=white] at (5.8,51){Tim};
+\end{tikzpicture}
+\end{center}
+\scap{The gap is the smaller distance to a neighbouring reading
+threshold across the two reports. Points use the first transfer
+prefix and ordinary probabilities. Lines connect sampled depths.
+Higher points require finer measurements.}
+
+\texttt{ladder.py} calibrated the frozen coefficients in binary64
+and then iterated with 90 decimal digits. The reader identified
+both quantities in 36 of 36 cases, covering the two names, both
+reports and depths zero through eight.
+
+For Tim at depth eight the two report probabilities differed by
+$6.654\times10^{-55}$. The nearest reading threshold was only
+$2.333\times10^{-60}$ away. A measurement adequate to compare two
+histories of known age may be inadequate to identify their ages.
+
+\boxline{This is a numerical demonstration of an exact statement.
+The 90-digit calculation starts before the silent updates. Increasing
+precision after two records have already merged cannot separate them.}
+
+\pg{A common limit with no finite merger}
+In independent nonwinner coordinates, the column sum of the
+derivative on page~8 over the output rivals of row $i$ is
+\[
+        2K_{ij}T(P)_{iz}\big(M_i(T(P))+T(P)_{iu}\big).
+\]
+Using the tail bounds there and $10<s_i<10.27$, integration on a
+line segment gives a contraction factor below $1.36\times10^{-6}$
+in maximum row $\ell_1$ distance on those coordinates. For ordered
+inputs the smallest row mass difference retains a factor greater
+than $7.9\times10^{-8}$ at every step. Thus at fixed winner the
+trajectories approach a common limit. Any fixed positive tolerance
+eventually makes reliable discrimination impossible.
+
+\sect{The cost per additional generation}
+Let $B_*$ be the Jacobian at the common fixed point and $\lambda$
+its Perron root. For each adjacent pair in Theorem~4 the positive
+difference evolves under mean Jacobians $B_n$. Smoothness and
+contraction give entrywise
+\[
+ (1-O(q^n))B_*\le B_n\le(1+O(q^n))B_*,
+ \qquad q=1.36\times10^{-6},
+\]
+for late $n$, since $B_*$ is strictly positive. Products of the
+scalar factors remain bounded above and away from zero. Bound
+the difference at one late time above and below by multiples of
+a positive Perron vector. Iterating proves a gap of order
+$\lambda^n$ on each winning probability. The ordinary probability
+has the same order by its smooth strictly negative partial derivatives
+at this interior limit. Distinguishing adjacent cases against bounded
+absolute error therefore costs $n\log_2(1/\lambda)+O(1)$ binary
+digits of resolution.
+
+\sect{An exact loss at ordinary storage precision}
+After one or more silent fits every nonwinner in the sharpened
+transfer rows has probability below $3.30\times10^{-8}$. Rounding
+these rows to seven decimal places gives precisely $e_z$.
+A successor receiving only these rounded rows loses the report
+at once. The result on page~6 concerned rounding one step earlier.
+
+\scap{Convergence, rounding a display and replacing the retained
+state by its rounded version are three different operations.}
+
+\pg{Recovery across the entire vocabulary}
+The two-name result might seem to rely on reversing a binary
+answer. We now hold the source fixed and vary the last hard report
+$F$ independently over \emph{every} token index, including special
+tokens. With three installed votes, fix the source target at
+$0.6e_z+0.4e_w$ for all trials with winner $z$. Each of the 512 reports
+enters only the last correction, once. One silent fit follows.
+
+Write $P$ for the incoming distribution before that correction,
+$P_0$ for the corrected distribution and $S=\bar W+U$ for the silent
+matrix. Then $U=P_0^\top H/128$. For one query $i$, obtain $z$
+as the ordinary winner. For $v\ne z$ set
+\[
+ B_{jv}=\exp[2(A_{jv}-A_{jz}-0.8s_j)],\quad
+ R_v=\frac{(Uh_i)_v}{\sum_{j=1}^4 K_{ij} B_{jv}},
+ \qquad R_z=40 .
+\]
+The rule returns the index of the largest $R_v$. All reference
+quantities are fixed by the checkpoint, the transfer prefixes,
+the query and the observed winner.
+
+\boxline{\textbf{Theorem 5.} Suppose $P_{jz}>0.9$,
+$P_{0,jz}>0.999$ and $10<s_j<10.27$ on the four transfer rows,
+with positive $K_{ij}$ and silent winner $z$. In exact arithmetic
+the same rule returns $F$ for every choice of $F$.}
+
+\key{Proof.}Each $R_v$ for $v\ne z$ is a positive weighted average
+of $P_{0,jv}/B_{jv}$. The latter equals $P_{0,jz}$ times
+\[
+ \exp\!\left(2\sum_\ell K_{j\ell}
+  \left[0.8(P_{\ell v}+1-P_{\ell z})+
+   0.2(\mathbf1_{v=F}-\mathbf1_{z=F})\right]\right).
+\]
+Every rival other than $F$ scores below $\exp(0.32\cdot10.27)<27$.
+When $F\ne z$ its score exceeds $0.999\exp(4)>54$. If $F=z$,
+all rivals score below 27. The fixed value 40 separates both
+cases.\proofend
+
+The reader uses a calibrated weight component. It does not get
+the two names as candidates or the old corrected predictions.
+\pg{The same byte budget can retain nine bits or none}
+Keep one $512\times64$ learned matrix per run. Both stores receive
+the same public checkpoint, prefixes and calibration. Round only
+at the end of the silent fit, to nearest-even bfloat16.
+
+\begin{itemize}
+\item \textbf{Merged.} Store $Q(\bar W+U)$ and use it directly.
+\item \textbf{Centered.} Store $Q(U)$ and use $\bar W+Q(U)$.
+The reader acts directly on $Q(U)$.
+\end{itemize}
+Each state occupies 65,536 bytes. The fixed $\bar W$ is available
+to both readers and costs no information about the particular
+report. The two forms coincide before rounding.
+
+\begin{center}\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Winner & Storage & Distinct matrices & Best hits out of 512\\\midrule
+Lily & Merged & 2 & 2\\
+Lily & Centered & 512 & 512\\
+Tim & Merged & 1 & 1\\
+Tim & Centered & 512 & 512\\
+\bottomrule
+\end{tabular}
+\end{center}
+\scap{Each row spans every possible report exactly once.
+The merged column of hits is an upper bound attained by an oracle
+lookup. The centered hits are attained by Theorem~5's fixed reader
+on each of twelve queries.}
+
+\texttt{vocabulary.py} compares the packed bytes. In the merged
+Lily runs the two classes contain 511 and one report. For Tim
+every single report yields the same stored matrix. With a uniform
+report at fixed Tim, the centered state carries nine bits about the
+report and the merged one carries zero. Yet all 12,288 predictions
+per store choose the installed name at over 99.8\% ordinary probability.
+
+\sect{Why the origin of the coordinates matters}
+Small coordinates of $U$ can retain their own floating-point
+exponents. Adding them to a larger common weight before rounding
+can make distinct values land on the same representable number.
+The centered store must be chosen before that rounding. Subtracting
+$\bar W$ later from an identical pair of matrices cannot help.
+
+\scap{These counts are numerical results for the supplied checkpoint,
+one specified arithmetic path and one vocabulary-wide experiment.}
+
+\pg{A stability bound for the centered reader}
+The ratios on page~12 divide by numbers that can be very small.
+The relevant error for the centered representation is mostly
+relative. Let $u=2^{-8}$ and $\eta=2^{-134}$. With nearest-even
+bfloat16 rounding and no overflow, a coordinate of $U$ changes
+by at most $u|U_{vk}|+\eta$, including subnormals.
+
+Write $D_{iv}=\sum_j K_{ij}B_{jv}$. If
+$\|h_i\|_2\|h_j\|_2/(h_i^\top h_j)\le\kappa$ for every transfer
+prefix $j$, the change in the rival score obeys
+\[
+ |\widehat R_v-R_v|
+ \le u\kappa R_v+\eta\|h_i\|_1/D_{iv}.
+\]
+Indeed the error in the numerator is at most
+\[
+ \frac{u}{128}\sum_j P_{0,jv}\|h_i\|_2\|h_j\|_2
+       +\eta\|h_i\|_1
+ \le u\kappa(Uh_i)_v+\eta\|h_i\|_1 .
+\]
+This bound uses the positive inner products and the centered
+factorization. It can fail for a difference formed after rounding
+the merged matrix.
+
+\sect{Numerical checks for the hypotheses}
+In this experiment the script checks $\kappa<1.25$,
+$\|h_i\|_1<93$, $\sum_jK_{ij}>9.5$ on all twelve prompts and
+$B_{jv}>10^{-33}$. The absolute term is below $5\times10^{-7}$.
+The separated scores below 27 and above 54 remain on opposite
+sides of 40. The ordinary winner is checked directly in each case.
+The $10<s_j<10.27$ condition used for the exponents applies to
+transfer rows only.
+
+\boxline{This is a way to preserve small differences when saving
+a model. It is not a procedure for recovering a discarded centered
+matrix from a merged file.}
+
+The 512-way exercise is a controlled test of token identity.
+A token index may represent only part of a word. We have no
+analogous measurement here for the truth of a sentence or a
+naturally acquired autobiographical memory.
+
+\pg{The historical rate and the scope of the checks}
+\sect{A consequence for the expanding fraction}
+Use the conditional reconstruction experiment of the
+\href{\mainpaper}{first paper}, pp.~9--13. Given the public record
+$O$, the installed word $Z$ is a conditionally independent draw
+from the law of the true sign word $F$. Run a separate calibrated
+copy of Theorem~4 at each site, using the two names to encode signs.
+Compare the same sites after any finite positive number of silent
+fits. Let $S$ contain each winning name and its exact ordinary score
+on one specified transfer row. Let $D$ keep only the names.
+
+\[
+ I(F;S\mid O)=\mathsf H(F\mid O),\qquad I(F;D\mid O)=0.
+\]
+The decoder recovers $F$ from $S$, and $D=Z$ is conditionally
+independent of $F$. With the same visibility restrictions and order
+of optimization over local designs as in Corollary~6 of that paper,
+the two rates per site are $\theta$ and zero. The seven-decimal
+sharpened channel also gives zero. This statement imports the
+previous graph result. It does not estimate an expanding fraction
+for the pretrained network itself.
+
+\sect{Reproduction}
+The programs \texttt{echo.py} and \texttt{interlace.py} check the
+binary inequalities by rational bounds and outward bounds for
+exponentials. They use the preceding study's 24 rows and the extra
+ordinary aggregate in \texttt{ordinary.txt}, each scalar within
+$10^{-6}$ of its recorded value. That aggregate is
+$\ln\sum_{v\notin\{z,w\}}\exp(A_{iv}-A_{i,\rm Lily})$.
+The detailed calculations accompany the paper in
+\texttt{bounds.md} and \texttt{order.md}.
+
+The numerical checks reproduce the affine statistics and compare
+actual learned matrices. The one-score demonstration uses a fixed
+calibration, shared by observation and references. A bound on
+the family of calibrated systems does not allow different systems
+to be substituted on the two sides of a tiny difference.
+
+\scap{All examples use the existing prefixes and model. The proof
+covers the stated real recurrence. The numerical tests cover the
+reported implementations. Independent review remains open.}
+
+\pg{Connections and research roles}
+{\small
+\key{Transfer beyond the top answer.}
+\arx{1503.02531}{Hinton, Vinyals and Dean} explain how probabilities
+on secondary classes can carry information in distillation.
+\arx{2507.14805}{Cloud et al.} study transfer of traits through
+apparently unrelated data. We directly control the target
+distribution and compare it with transfer of the winning token.
+
+\key{Recovery after apparent forgetting.}
+\href{https://proceedings.iclr.cc/paper_files/paper/2025/hash/18fd48d9cbbf9a20e434c9d3db6973c5-Abstract-Conference.html}{Hu et al.}
+study recovery during benign relearning.
+\arx{2612.09572}{Kaleem} compares recovery with a never-taught
+baseline. Here all new reports stop at the cutoff. The matched
+cases present the same integer percentages. Identical stored bytes
+give a stronger negative control than equal accuracy.
+
+\key{Repeated transfer.}
+\arx{2102.13088}{Borup and Andersen} analyse repeated
+self-distillation using kernels. \arx{1704.00805}{Gao and Pavel}
+study softmax monotonicity. The no-merger result uses that
+monotonicity on a shared affine image. The unknown-age result
+requires additional order inequalities specific to the example.
+
+\key{Changing and storing weights.}
+\arx{2212.04089}{Ilharco et al.} develop arithmetic on differences
+of weight matrices. \arx{2402.10193}{Liu et al.} and
+\arx{2406.08903}{Ping et al.} study quantization of weight differences.
+The particular comparison here counts distinguishable past reports
+at fixed byte length and fixed displayed prediction. We do not
+claim priority for extrapolation or centered storage in general.
+
+\key{The boundary.}
+The surviving forecast in the large-model trail archive contains
+no evidence of the missing bit at saturation. We did not inspect
+those models' hidden states. The positive restoration result uses
+the accessible weights of a small Transformer. A saturated display
+alone does not settle which experiment one is in.\par}
+
+\sect{Research roles and AI use}
+\small
+Nicolas Breuillaud coordinates Kernel R and proposed testing whether
+a true report can reappear at saturation without being supplied
+again. ChatGPT (OpenAI), using multiple model instances, developed
+the arguments and interventions, wrote the paper and code, ran
+the checks and examined related work. The research is exploratory.
+Independent mathematical review and a fuller priority search are
+pending. No new Lean formalization is included.
+\end{document}
